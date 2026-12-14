@@ -406,39 +406,79 @@ public async Task<IActionResult> Create(
         // GET: Rezervacija/ZauzetiTermini?datum=2026-06-15
         [HttpGet]
         public async Task<IActionResult> ZauzetiTermini(
-    DateTime datum,
-    string? frizerId = null)
+       DateTime datum,
+       string? frizerId = null)
         {
-            var pocetakDana = datum.Date;
-            var krajDana = pocetakDana.AddDays(1);
+            var pocetakDana =
+            datum.Date;
+
+            var krajDana =
+            pocetakDana.AddDays(1);
 
             var rezervacije =
-                await _context.rezervacije
-                    .Where(r =>
-                        !r.otkazana &&
-                        (frizerId == null ||
-                         r.frizerId == frizerId) &&
-                        r.datumRezervacije >= pocetakDana &&
-                        r.datumRezervacije < krajDana)
-                    .Select(r => new RezervacijaZaObradu(
-                        r.vrijemeTermina,
-                        r.usluga.trajanje))
-                    .ToListAsync();
+            await _context.rezervacije
+               .Where(r =>
+                   !r.otkazana &&
+                   (frizerId == null ||
+                    r.frizerId == frizerId) &&
+                   r.datumRezervacije >= pocetakDana &&
+                   r.datumRezervacije < krajDana)
+               .Include(r => r.usluga)
+               .ToListAsync();
 
-            var zauzeto = new HashSet<TimeSpan>();
+            var zauzeto =
+            new HashSet<string>();
 
-            var zauzetiTermini =
-                zauzeto
-                    .Select(vrijeme => vrijeme.ToString(@"hh\:mm"))
-                    .ToHashSet();
+            foreach (var rez in rezervacije)
+            {
+                var brojTermina =
+                    (int)Math.Ceiling(
+                        rez.usluga.trajanje / 30.0);
+
+                for (var i = 0; i < brojTermina; i++)
+                {
+                    var vrijeme =
+                        rez.vrijemeTermina.TimeOfDay
+                            .Add(TimeSpan.FromMinutes(30 * i));
+
+                    zauzeto.Add(
+                        vrijeme.ToString(@"hh\:mm"));
+                }
+            }
 
             return Json(zauzeto);
         }
 
 
+        private static HashSet<TimeSpan> IzracunajZauzeteSlotove(
+        IEnumerable<RezervacijaZaObradu> rezervacije)
+        {
+            var zauzetiSlotovi = new HashSet<TimeSpan>();
+            var trajanjeTermina = TimeSpan.FromMinutes(30);
+
+            foreach (var rezervacija in rezervacije)
+            {
+                var brojTermina =
+                    (int)Math.Ceiling(
+                        rezervacija.TrajanjeUsluge / 30.0);
+
+                var vrijeme = rezervacija.VrijemeTermina.TimeOfDay;
+
+                for (var i = 0;
+                     i < brojTermina;
+                     i++,
+                     vrijeme = vrijeme.Add(trajanjeTermina))
+                {
+                    zauzetiSlotovi.Add(vrijeme);
+                }
+            }
+
+            return zauzetiSlotovi;
+        }
         private sealed record RezervacijaZaObradu(
-    DateTime VrijemeTermina,
-    int TrajanjeUsluge);
+        DateTime VrijemeTermina,
+        int TrajanjeUsluge);
+
 
         private bool RezervacijaExists(int id)
         {
