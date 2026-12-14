@@ -420,36 +420,25 @@ public async Task<IActionResult> Create(
                          r.frizerId == frizerId) &&
                         r.datumRezervacije >= pocetakDana &&
                         r.datumRezervacije < krajDana)
-                    .Select(r => new
-                    {
+                    .Select(r => new RezervacijaZaObradu(
                         r.vrijemeTermina,
-                        TrajanjeUsluge = r.usluga.trajanje
-                    })
+                        r.usluga.trajanje))
                     .ToListAsync();
 
             var zauzeto = new HashSet<TimeSpan>();
-            var trajanjeTermina = TimeSpan.FromMinutes(30);
-
-            foreach (var rez in rezervacije)
-            {
-                var brojTermina =
-                    (int)Math.Ceiling(rez.TrajanjeUsluge / 30.0);
-
-                var vrijeme = rez.vrijemeTermina.TimeOfDay;
-
-                for (var i = 0; i < brojTermina; i++, vrijeme = vrijeme.Add(trajanjeTermina))
-                {
-                    zauzeto.Add(vrijeme);
-                }
-            }
 
             var zauzetiTermini =
                 zauzeto
                     .Select(vrijeme => vrijeme.ToString(@"hh\:mm"))
                     .ToHashSet();
 
-            return Json(zauzetiTermini);
+            return Json(zauzeto);
         }
+
+
+        private sealed record RezervacijaZaObradu(
+    DateTime VrijemeTermina,
+    int TrajanjeUsluge);
 
         private bool RezervacijaExists(int id)
         {
