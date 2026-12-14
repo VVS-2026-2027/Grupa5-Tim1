@@ -415,38 +415,39 @@ public async Task<IActionResult> Create(
         var krajDana =
         pocetakDana.AddDays(1);
 
-         var rezervacije =
-         await _context.rezervacije
-            .Where(r =>
-                !r.otkazana &&
-                (frizerId == null ||
-                 r.frizerId == frizerId) &&
-                r.datumRezervacije >= pocetakDana &&
-                r.datumRezervacije < krajDana)
-            .Include(r => r.usluga)
-            .ToListAsync();
+            var rezervacije =
+       await _context.rezervacije
+           .Where(r =>
+               !r.otkazana &&
+               (frizerId == null ||
+                r.frizerId == frizerId) &&
+               r.datumRezervacije >= pocetakDana &&
+               r.datumRezervacije < krajDana)
+           .Select(r => new
+           {
+               r.vrijemeTermina,
+               TrajanjeUsluge = r.usluga.trajanje
+           })
+           .ToListAsync();
 
-        var zauzeto =
-        new HashSet<string>();
+            var zauzeto = new HashSet<string>();
 
-        foreach (var rez in rezervacije)
-        {
-        var brojTermina =
-            (int)Math.Ceiling(
-                rez.usluga.trajanje / 30.0);
+            foreach (var rez in rezervacije)
+            {
+                var brojTermina =
+                    (int)Math.Ceiling(rez.TrajanjeUsluge / 30.0);
 
-        for (var i = 0; i < brojTermina; i++)
-        {
-            var vrijeme =
-                rez.vrijemeTermina.TimeOfDay
-                    .Add(TimeSpan.FromMinutes(30 * i));
+                for (var i = 0; i < brojTermina; i++)
+                {
+                    var vrijeme =
+                        rez.vrijemeTermina.TimeOfDay
+                            .Add(TimeSpan.FromMinutes(30 * i));
 
-            zauzeto.Add(
-                vrijeme.ToString(@"hh\:mm"));
-        }
-        }
+                    zauzeto.Add(vrijeme.ToString(@"hh\:mm"));
+                }
+            }
 
-        return Json(zauzeto);
+            return Json(zauzeto);
         }
 
         private bool RezervacijaExists(int id)
