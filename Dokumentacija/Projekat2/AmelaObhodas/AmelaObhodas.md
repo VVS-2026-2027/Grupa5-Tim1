@@ -5,7 +5,7 @@
 * **Tim / Grupa:** Grupa 5 – Tim 1
 * **Analizirana metoda:** `RezervacijaController.ZauzetiTermini(DateTime datum, string? frizerId = null)`
 
-> Svi dokazi (slike, logovi) commitovani su u repozitorij u folderu `/dodatak_izvjestaju/amela_obhodas`.
+> Svi dokazi (slike, logovi) commitovani su u repozitorij u folderu `/dodatak_izvjestaj/amela_obhodas`.
 
 ---
 
@@ -29,20 +29,20 @@ Proširenje nije bilo potrebno: metoda `ZauzetiTermini` ima ciklomatsku kompleks
 ### 1.2. Kontrolni graf i IDE Code Metrics
 * **Kontrolni graf (CFG):**
 
-  ![CFG](dodatak_izvjestaju/amela_obhodas/cfg_zauzetitermini.png)
+  ![CFG](dodatak_izvjestaj/amela_obhodas/cfg_zauzetitermini.png)
 
 * **Screenshot IDE Code Metrics alata:**
 
-  ![Code Metrics baseline](dodatak_izvjestaju/amela_obhodas/code_metrics.png)
+  ![Code Metrics baseline](dodatak_izvjestaj/amela_obhodas/code_metrics.png)
 
 * **Kod metode (baseline):**
 
-  ![Kod 1](dodatak_izvjestaju/amela_obhodas/zauzeti_termini1.png)
-  ![Kod 2](dodatak_izvjestaju/amela_obhodas/zauzeti_termini2.png)
+  ![Kod 1](dodatak_izvjestaj/amela_obhodas/zauzeti_termini1.png)
+  ![Kod 2](dodatak_izvjestaj/amela_obhodas/zauzeti_termini2.png)
 
 * **Testovi prije izmjena (119/119):**
 
-  ![Testovi početno](dodatak_izvjestaju/amela_obhodas/testovi_pocetno(1).png)
+  ![Testovi početno](dodatak_izvjestaj/amela_obhodas/testovi_pocetno(1).png)
 
 * **Raspisane putanje u kontrolom grafu:**
 
@@ -104,9 +104,9 @@ Testovi: `SakuraWeb.Tests/Controllers/RezervacijaControllerTests.cs` (xUnit, EF 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
 
-  ![Terminal 16/16](dodatak_izvjestaju/amela_obhodas/white_box_testovi_prolaze.png)
-  ![Test Explorer](dodatak_izvjestaju/amela_obhodas/zauzeti_termini_testovi_prolaze.png)
-  ![Coverage](dodatak_izvjestaju/amela_obhodas/coverage_rezervacije.png)
+  ![Terminal 16/16](dodatak_izvjestaj/amela_obhodas/white_box_testovi_prolaze.png)
+  ![Test Explorer](dodatak_izvjestaj/amela_obhodas/zauzeti_termini_testovi_prolaze.png)
+  ![Coverage](dodatak_izvjestaj/amela_obhodas/coverage_rezervacije.png)
 
 Rezultat: 16/16 testova u `RezervacijaControllerTests` prolazi (128/128 na nivou rješenja). Za metodu `ZauzetiTermini` ReportGenerator prikazuje 100 % line i 100 % branch coverage; za cijelu klasu 55,1 % linija (165/299) i 34,7 % grana (25/72). ReportGenerator navodi kompleksnost 4 (lambda izraz u LINQ filteru ne prevodi se u uslovne skokove), pa je mjerodavna vrijednost 7 iz Code Metrics; 100 % grana odnosi se samo na grane vidljive u prevedenom kodu.
 
@@ -136,10 +136,10 @@ Ostala opterećenja (Mean / Allocated):
 
 **Dokazi:**
 
-![BenchmarkDotNet](dodatak_izvjestaju/amela_obhodas/tuning_benchmark_rezultati.png)
-![Tuning 1 metrike](dodatak_izvjestaju/amela_obhodas/tuning1_code_metrics.png)
-![Tuning 2 metrike](dodatak_izvjestaju/amela_obhodas/tuning2_code_metrics.png)
-![Tuning 3 metrike](dodatak_izvjestaju/amela_obhodas/tuning3_code_metrics.png)
+![BenchmarkDotNet](dodatak_izvjestaj/amela_obhodas/tuning_benchmark_rezultati.png)
+![Tuning 1 metrike](dodatak_izvjestaj/amela_obhodas/tuning1_code_metrics.png)
+![Tuning 2 metrike](dodatak_izvjestaj/amela_obhodas/tuning2_code_metrics.png)
+![Tuning 3 metrike](dodatak_izvjestaj/amela_obhodas/tuning3_code_metrics.png)
 
 *Ograničenja:* InMemory baza ne generiše SQL (dobit projekcije ovdje se vidi samo kroz manje alocirane memorije), mjerenje je na jednom računaru, a konfiguracije s manjim N (npr. Tuning 1 pri 100 rez., N = 22) statistički su manje pouzdane.
 
@@ -179,9 +179,9 @@ Na nivou klase `RezervacijaController`: CC 55 → 56, MI 57 → 58, LOC 444 → 
 
  **Screenshotovi stanja Code Metrics alata:**
 
-  ![Poslije tuninga](dodatak_izvjestaju/amela_obhodas/refaktoring_0_poslije_tuninga.png)
-  ![Poslije koraka 1](dodatak_izvjestaju/amela_obhodas/refaktoring_1_medukorak.png)
-  ![Finalno stanje](dodatak_izvjestaju/amela_obhodas/refaktoring_2_zavrsno.png)
+  ![Poslije tuninga](dodatak_izvjestaj/amela_obhodas/refaktoring_0_poslije_tuninga.png)
+  ![Poslije koraka 1](dodatak_izvjestaj/amela_obhodas/refaktoring_1_medukorak.png)
+  ![Finalno stanje](dodatak_izvjestaj/amela_obhodas/refaktoring_2_zavrsno.png)
 
 ### 4.3. Zaključak o refaktoringu
  **Kratka analiza (maksimalno 3 rečenice):** Izdvajanjem algoritma preračunavanja iz metode koja pristupa bazi $V(G)$ metode `ZauzetiTermini` pao je sa 7 na 5, a MI porastao sa 52 na 57, uz kraću metodu (42 → 32 linije) i novu metodu s MI = 64 koja ne zavisi od baze. Zbirne metrike klase blago rastu (CC 55 → 56), jer dekompozicija ne uklanja uslove grananja, već ih raspoređuje na manje cjeline sa 5 i 3 putanje umjesto 7. Rezultat je čitljiviji, modularniji i lakše testabilan kod uz potpuno očuvano ponašanje (128/128 testova).
