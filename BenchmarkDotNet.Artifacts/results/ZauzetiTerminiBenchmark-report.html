@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>ZauzetiTerminiBenchmark-20261210-230304</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.22631.6199/23H2/2023Update/SunValley3)
+Intel Core i5-6300U CPU 2.40GHz (Max: 2.50GHz) (Skylake), 1 CPU, 4 logical and 2 physical cores
+.NET SDK 11.0.101
+  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+  DefaultJob : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method  </th><th>BrojRezervacija</th><th>Mean </th><th>Error</th><th>StdDev</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Gen1</th><th>Allocated</th><th>Alloc Ratio</th>
+</tr>
+</thead><tbody><tr><td>PocetnaVerzija</td><td>10</td><td>81.62 &mu;s</td><td>2.725 &mu;s</td><td>8.036 &mu;s</td><td>1.01</td><td>0.14</td><td>17.5781</td><td>-</td><td>27.54 KB</td><td>1.00</td>
+</tr><tr><td>TuningJedan</td><td>10</td><td>82.90 &mu;s</td><td>3.403 &mu;s</td><td>10.035 &mu;s</td><td>1.03</td><td>0.16</td><td>17.0898</td><td>-</td><td>26.56 KB</td><td>0.96</td>
+</tr><tr><td>TuningDva</td><td>10</td><td>82.27 &mu;s</td><td>3.424 &mu;s</td><td>10.041 &mu;s</td><td>1.02</td><td>0.16</td><td>17.5781</td><td>-</td><td>27.3 KB</td><td>0.99</td>
+</tr><tr><td>TuningTri</td><td>10</td><td>94.69 &mu;s</td><td>2.715 &mu;s</td><td>8.004 &mu;s</td><td>1.17</td><td>0.15</td><td>17.5781</td><td>-</td><td>27.3 KB</td><td>0.99</td>
+</tr><tr><td>PocetnaVerzija</td><td>100</td><td>304.10 &mu;s</td><td>8.093 &mu;s</td><td>23.862 &mu;s</td><td>1.01</td><td>0.11</td><td>108.3984</td><td>-</td><td>166.84 KB</td><td>1.00</td>
+</tr><tr><td>TuningJedan</td><td>100</td><td>264.85 &mu;s</td><td>5.232 &mu;s</td><td>6.426 &mu;s</td><td>0.88</td><td>0.07</td><td>94.7266</td><td>-</td><td>145.69 KB</td><td>0.87</td>
+</tr><tr><td>TuningDva</td><td>100</td><td>222.20 &mu;s</td><td>7.973 &mu;s</td><td>23.509 &mu;s</td><td>0.74</td><td>0.10</td><td>91.7969</td><td>-</td><td>141.7 KB</td><td>0.85</td>
+</tr><tr><td>TuningTri</td><td>100</td><td>221.56 &mu;s</td><td>9.623 &mu;s</td><td>28.374 &mu;s</td><td>0.73</td><td>0.11</td><td>92.2852</td><td>-</td><td>141.7 KB</td><td>0.85</td>
+</tr><tr><td>PocetnaVerzija</td><td>1000</td><td>2,470.65 &mu;s</td><td>90.114 &mu;s</td><td>264.289 &mu;s</td><td>1.01</td><td>0.16</td><td>875.0000</td><td>156.2500</td><td>1556.88 KB</td><td>1.00</td>
+</tr><tr><td>TuningJedan</td><td>1000</td><td>1,984.24 &mu;s</td><td>76.175 &mu;s</td><td>224.603 &mu;s</td><td>0.81</td><td>0.13</td><td>593.7500</td><td>160.1563</td><td>1331.64 KB</td><td>0.86</td>
+</tr><tr><td>TuningDva</td><td>1000</td><td>1,943.36 &mu;s</td><td>38.370 &mu;s</td><td>88.161 &mu;s</td><td>0.80</td><td>0.10</td><td>558.5938</td><td>179.6875</td><td>1280.99 KB</td><td>0.82</td>
+</tr><tr><td>TuningTri</td><td>1000</td><td>1,778.01 &mu;s</td><td>44.253 &mu;s</td><td>126.970 &mu;s</td><td>0.73</td><td>0.10</td><td>570.3125</td><td>179.6875</td><td>1280.88 KB</td><td>0.82</td>
+</tr></tbody></table>
+</body>
+</html>
