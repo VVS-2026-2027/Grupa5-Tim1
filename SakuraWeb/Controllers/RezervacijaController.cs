@@ -406,29 +406,26 @@ public async Task<IActionResult> Create(
         // GET: Rezervacija/ZauzetiTermini?datum=2026-06-15
         [HttpGet]
         public async Task<IActionResult> ZauzetiTermini(
-        DateTime datum,
-        string? frizerId = null)
+    DateTime datum,
+    string? frizerId = null)
         {
-         var pocetakDana =
-         datum.Date;
-
-        var krajDana =
-        pocetakDana.AddDays(1);
+            var pocetakDana = datum.Date;
+            var krajDana = pocetakDana.AddDays(1);
 
             var rezervacije =
-       await _context.rezervacije
-           .Where(r =>
-               !r.otkazana &&
-               (frizerId == null ||
-                r.frizerId == frizerId) &&
-               r.datumRezervacije >= pocetakDana &&
-               r.datumRezervacije < krajDana)
-           .Select(r => new
-           {
-               r.vrijemeTermina,
-               TrajanjeUsluge = r.usluga.trajanje
-           })
-           .ToListAsync();
+                await _context.rezervacije
+                    .Where(r =>
+                        !r.otkazana &&
+                        (frizerId == null ||
+                         r.frizerId == frizerId) &&
+                        r.datumRezervacije >= pocetakDana &&
+                        r.datumRezervacije < krajDana)
+                    .Select(r => new
+                    {
+                        r.vrijemeTermina,
+                        TrajanjeUsluge = r.usluga.trajanje
+                    })
+                    .ToListAsync();
 
             var zauzeto = new HashSet<TimeSpan>();
             var trajanjeTermina = TimeSpan.FromMinutes(30);
