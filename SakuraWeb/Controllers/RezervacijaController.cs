@@ -431,18 +431,17 @@ public async Task<IActionResult> Create(
            .ToListAsync();
 
             var zauzeto = new HashSet<TimeSpan>();
+            var trajanjeTermina = TimeSpan.FromMinutes(30);
 
             foreach (var rez in rezervacije)
             {
                 var brojTermina =
                     (int)Math.Ceiling(rez.TrajanjeUsluge / 30.0);
 
-                for (var i = 0; i < brojTermina; i++)
-                {
-                    var vrijeme =
-                        rez.vrijemeTermina.TimeOfDay
-                            .Add(TimeSpan.FromMinutes(30 * i));
+                var vrijeme = rez.vrijemeTermina.TimeOfDay;
 
+                for (var i = 0; i < brojTermina; i++, vrijeme = vrijeme.Add(trajanjeTermina))
+                {
                     zauzeto.Add(vrijeme);
                 }
             }
