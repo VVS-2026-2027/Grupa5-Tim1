@@ -430,7 +430,7 @@ public async Task<IActionResult> Create(
            })
            .ToListAsync();
 
-            var zauzeto = new HashSet<string>();
+            var zauzeto = new HashSet<TimeSpan>();
 
             foreach (var rez in rezervacije)
             {
@@ -443,11 +443,16 @@ public async Task<IActionResult> Create(
                         rez.vrijemeTermina.TimeOfDay
                             .Add(TimeSpan.FromMinutes(30 * i));
 
-                    zauzeto.Add(vrijeme.ToString(@"hh\:mm"));
+                    zauzeto.Add(vrijeme);
                 }
             }
 
-            return Json(zauzeto);
+            var zauzetiTermini =
+                zauzeto
+                    .Select(vrijeme => vrijeme.ToString(@"hh\:mm"))
+                    .ToHashSet();
+
+            return Json(zauzetiTermini);
         }
 
         private bool RezervacijaExists(int id)
