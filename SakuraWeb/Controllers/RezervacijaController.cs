@@ -405,18 +405,18 @@ public async Task<IActionResult> Create(
 
         // GET: Rezervacija/ZauzetiTermini?datum=2026-06-15
         [HttpGet]
-public async Task<IActionResult> ZauzetiTermini(
-    DateTime datum,
-    string? frizerId = null)
-{
-    var pocetakDana =
-        datum.Date;
+        public async Task<IActionResult> ZauzetiTermini(
+        DateTime datum,
+        string? frizerId = null)
+        {
+         var pocetakDana =
+         datum.Date;
 
-    var krajDana =
+        var krajDana =
         pocetakDana.AddDays(1);
 
-    var rezervacije =
-        await _context.rezervacije
+         var rezervacije =
+         await _context.rezervacije
             .Where(r =>
                 !r.otkazana &&
                 (frizerId == null ||
@@ -426,11 +426,11 @@ public async Task<IActionResult> ZauzetiTermini(
             .Include(r => r.usluga)
             .ToListAsync();
 
-    var zauzeto =
+        var zauzeto =
         new HashSet<string>();
 
-    foreach (var rez in rezervacije)
-    {
+        foreach (var rez in rezervacije)
+        {
         var brojTermina =
             (int)Math.Ceiling(
                 rez.usluga.trajanje / 30.0);
@@ -444,10 +444,10 @@ public async Task<IActionResult> ZauzetiTermini(
             zauzeto.Add(
                 vrijeme.ToString(@"hh\:mm"));
         }
-    }
+        }
 
-    return Json(zauzeto);
-}
+        return Json(zauzeto);
+        }
 
         private bool RezervacijaExists(int id)
         {
