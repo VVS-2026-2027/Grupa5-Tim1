@@ -22,6 +22,7 @@ public class RezervacijaControllerTests
             ulogaKorisnika = role
         };
     }
+
     private static HashSet<string> GetSlots(IActionResult result)
     {
         var json =
@@ -289,6 +290,7 @@ public class RezervacijaControllerTests
         Assert.IsType<ForbidResult>(result);
     }
 
+    // Statement, Branch & Loop coverage (P7): aktivna rezervacija od 60 min generiše 2 termina (više iteracija for petlje)
     [Fact]
     public async Task ZauzetiTermini_ReturnsAllSlots()
     {
@@ -340,6 +342,7 @@ public class RezervacijaControllerTests
         Assert.Contains("10:30", slots);
     }
 
+    // Branch & Loop coverage (P6 / D5 = false): prazna baza rezultira s 0 iteracija foreach petlje i praznim skupom
     [Fact]
     public async Task ZauzetiTermini_NoReservations_ReturnsEmptySet()
     {
@@ -362,6 +365,7 @@ public class RezervacijaControllerTests
         Assert.Empty(slots);
     }
 
+    // Branch & Condition coverage (P2 / D1 = false): otkazana rezervacija se isključuje iz rezultata
     [Fact]
     public async Task ZauzetiTermini_CancelledReservation_ReturnsEmptySet()
     {
@@ -413,6 +417,7 @@ public class RezervacijaControllerTests
         Assert.Empty(slots);
     }
 
+    // Branch & Condition coverage (P3 / D2 = false, D3 = false): rezervacija za drugog frizera se isključuje
     [Fact]
     public async Task ZauzetiTermini_DifferentFrizer_ReturnsEmptySet()
     {
@@ -464,6 +469,7 @@ public class RezervacijaControllerTests
         Assert.Empty(slots);
     }
 
+    // Statement, Branch, Condition & Loop coverage (P1 / D2 = true): frizerId = null vraća termin aktivne rezervacije (1 iteracija petlji)
     [Fact]
     public async Task ZauzetiTermini_NullFrizer_ReturnsReservationSlot()
     {
@@ -516,6 +522,7 @@ public class RezervacijaControllerTests
         Assert.Single(slots);
     }
 
+    // Branch & Condition coverage (P4 / D4 donja granica = false): rezervacija prije pocetakDana se isključuje
     [Fact]
     public async Task ZauzetiTermini_ReservationBeforeDate_ReturnsEmptySet()
     {
@@ -568,6 +575,7 @@ public class RezervacijaControllerTests
         Assert.Empty(slots);
     }
 
+    // Branch & Condition coverage (P5 / D4 gornja granica = false): rezervacija na ili poslije krajDana se isključuje
     [Fact]
     public async Task ZauzetiTermini_ReservationAtNextDay_ReturnsEmptySet()
     {
@@ -620,6 +628,7 @@ public class RezervacijaControllerTests
         Assert.Empty(slots);
     }
 
+    // Loop & Data flow coverage (P7 / def-use brojTermina): usluga od 45 min zaokružuje se pomoću Math.Ceiling na 2 slota (12:00, 12:30)
     [Fact]
     public async Task ZauzetiTermini_FortyFiveMinuteService_ReturnsTwoSlots()
     {
@@ -673,6 +682,7 @@ public class RezervacijaControllerTests
         Assert.Contains("12:30", slots);
     }
 
+    // Data flow coverage (def-use zauzeto): dvije preklapajuće rezervacije u 10:00 dedupliciraju se u HashSet-u na jedan termin
     [Fact]
     public async Task ZauzetiTermini_OverlappingReservations_ReturnsUniqueSlot()
     {
@@ -736,6 +746,7 @@ public class RezervacijaControllerTests
         Assert.Contains("10:00", slots);
     }
 
+    // Loop & Data flow coverage (D5 više iteracija / def-use rezervacije, zauzeto): više rezervacija različitog trajanja vraća sve zauzete slotove
     [Fact]
     public async Task ZauzetiTermini_MultipleReservations_ReturnsAllSlots()
     {
