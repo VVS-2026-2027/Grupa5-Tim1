@@ -179,38 +179,70 @@ namespace SakuraWeb.Controllers
 
         // POST: Anketa/Preporuka - racuna preporuku na osnovu odabranih odgovora
         [HttpPost]
-        // POST: Anketa/Preporuka
-        [HttpPost]
         public async Task<IActionResult> Preporuka([FromBody] List<int> odgovorIds)
         {
-            int ukupnoBodova = await _context.odgovori
-                .Where(o => odgovorIds.Contains(o.id))
-                .SumAsync(o => o.poeni);
-
-            var proizvodi = await _context.proizvodi.ToListAsync();
-
-            Proizvod? NajbliziProfilu(KategorijaProizvoda kategorija)
+            if (odgovorIds is null || odgovorIds.Any(id => id <= 0))
             {
-                return proizvodi
-                    .Where(p => p.kategorija == kategorija)
-                    .OrderBy(p => Math.Abs(p.poeniPr - ukupnoBodova))
-                    .FirstOrDefault();
+                return BadRequest("Odabrani odgovori nisu ispravni.");
             }
 
-            var sampon = NajbliziProfilu(KategorijaProizvoda.Šampon);
-            var regenerator = NajbliziProfilu(KategorijaProizvoda.Regenerator);
+            var odgovori = await _context.odgovori
+                .Where(odgovor => odgovorIds.Contains(odgovor.id))
+                .ToListAsync();
 
-            var maskaUlje = proizvodi
-                .Where(p => p.kategorija == KategorijaProizvoda.Maska || p.kategorija == KategorijaProizvoda.Ulje)
-                .OrderBy(p => Math.Abs(p.poeniPr - ukupnoBodova))
-                .FirstOrDefault();
+            long ukupnoBodova = 0;
+
+            foreach (var odgovor in odgovori)
+            {
+                ukupnoBodova += odgovor.poeni;
+            }
+
+            var proizvodi = await _context.proizvodi.ToListAsync();
+            Proizvod? sampon = null;
+            Proizvod? regenerator = null;
+            Proizvod? maskaUlje = null;
+
+            var najmanjaRazlikaSampon = long.MaxValue;
+            var najmanjaRazlikaRegenerator = long.MaxValue;
+            var najmanjaRazlikaMaskaUlje = long.MaxValue;
+
+            foreach (var proizvod in proizvodi)
+            {
+                var razlika = Math.Abs((long)proizvod.poeniPr - ukupnoBodova);
+
+                if (proizvod.kategorija == KategorijaProizvoda.Šampon)
+                {
+                    if (razlika < najmanjaRazlikaSampon)
+                    {
+                        sampon = proizvod;
+                        najmanjaRazlikaSampon = razlika;
+                    }
+                }
+                else if (proizvod.kategorija == KategorijaProizvoda.Regenerator)
+                {
+                    if (razlika < najmanjaRazlikaRegenerator)
+                    {
+                        regenerator = proizvod;
+                        najmanjaRazlikaRegenerator = razlika;
+                    }
+                }
+                else if (proizvod.kategorija == KategorijaProizvoda.Maska ||
+                         proizvod.kategorija == KategorijaProizvoda.Ulje)
+                {
+                    if (razlika < najmanjaRazlikaMaskaUlje)
+                    {
+                        maskaUlje = proizvod;
+                        najmanjaRazlikaMaskaUlje = razlika;
+                    }
+                }
+            }
 
             var preporuke = new List<object?>
-    {
-        sampon == null ? null : new { id = sampon.id, naziv = sampon.naziv, slika = sampon.slikaPutanja },
-        regenerator == null ? null : new { id = regenerator.id, naziv = regenerator.naziv, slika = regenerator.slikaPutanja },
-        maskaUlje == null ? null : new { id = maskaUlje.id, naziv = maskaUlje.naziv, slika = maskaUlje.slikaPutanja }
-    }.Where(p => p != null);
+            {
+                sampon == null ? null : new { id = sampon.id, naziv = sampon.naziv, slika = sampon.slikaPutanja },
+                regenerator == null ? null : new { id = regenerator.id, naziv = regenerator.naziv, slika = regenerator.slikaPutanja },
+                maskaUlje == null ? null : new { id = maskaUlje.id, naziv = maskaUlje.naziv, slika = maskaUlje.slikaPutanja }
+            }.Where(preporuka => preporuka != null);
 
             return Json(preporuke);
         }
