@@ -66,7 +66,7 @@ Oznake odluka: **D1** `!r.otkazana`, **D2** `frizerId == null`, **D3** `r.frizer
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `[unijeti hash commita s white-box testovima]`
+ **Git commit hash sa implementiranim testovima:** `3f3572e`
 
 Testovi: `SakuraWeb.Tests/Controllers/RezervacijaControllerTests.cs` (xUnit, EF Core InMemory, `Mock.Of<IEmailSender>()`). Prije svakog testa u komentaru je naznačena white-box metoda i specifičan slučaj.
 
