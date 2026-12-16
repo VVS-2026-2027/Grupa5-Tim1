@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using SakuraWeb.Data;   
 using SakuraWeb.Models;
 
-BenchmarkRunner.Run<ZauzetiTerminiBenchmark>();
+BenchmarkSwitcher.FromAssembly(typeof(PreporukaBenchmark).Assembly).Run(args);
 
 [MemoryDiagnoser]
 public class ZauzetiTerminiBenchmark
