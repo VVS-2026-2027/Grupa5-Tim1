@@ -416,19 +416,37 @@ namespace SakuraWeb.Controllers
         [NonAction]
         public async Task<IActionResult> Preporuka3(List<int> odgovorIds)
         {
-            if (odgovorIds is null)
+            if (HasInvalidAnswerIds(odgovorIds))
             {
                 return BadRequest("Odabrani odgovori nisu ispravni.");
+            }
+
+            var ukupnoBodova = await CalculateTotalPointsAsync(odgovorIds);
+            var preporuke = await FindRecommendationsAsync(ukupnoBodova);
+
+            return Json(preporuke);
+        }
+
+        private static bool HasInvalidAnswerIds(List<int>? odgovorIds)
+        {
+            if (odgovorIds is null)
+            {
+                return true;
             }
 
             for (var i = 0; i < odgovorIds.Count; i++)
             {
                 if (odgovorIds[i] <= 0)
                 {
-                    return BadRequest("Odabrani odgovori nisu ispravni.");
+                    return true;
                 }
             }
 
+            return false;
+        }
+
+        private async Task<long> CalculateTotalPointsAsync(List<int> odgovorIds)
+        {
             var odgovori = await _context.odgovori
                 .Where(odgovor => odgovorIds.Contains(odgovor.id))
                 .AsNoTracking()
@@ -440,6 +458,11 @@ namespace SakuraWeb.Controllers
                 ukupnoBodova += odgovor.poeni;
             }
 
+            return ukupnoBodova;
+        }
+
+        private async Task<List<object>> FindRecommendationsAsync(long ukupnoBodova)
+        {
             var proizvodi = await _context.proizvodi
                 .AsNoTracking()
                 .ToListAsync();
@@ -503,7 +526,7 @@ namespace SakuraWeb.Controllers
                 preporuke.Add(new { id = maskaUlje.id, naziv = maskaUlje.naziv, slika = maskaUlje.slikaPutanja });
             }
 
-            return Json(preporuke);
+            return preporuke;
         }
     }
 }
