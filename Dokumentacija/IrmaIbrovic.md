@@ -30,11 +30,11 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 ### 1.2. Kontrolni graf i IDE Code Metrics
 * **Rukom nacrtan kontrolni graf (CFG):** 
 * 
-  ![Kontrolni graf](irma_ibrovic/graf_slika.jpeg)
+  ![Kontrolni graf](dodatak_izvjestaju/irma_ibrovic/graf_slika.jpeg)
 
 * **Screenshot IDE Code Metrics alata:**
 * 
- ![Code metrics screenshot](irma_ibrovic/codemetrics.png)
+ ![Code metrics screenshot](dodatak_izvjestaju/irma_ibrovic/codemetrics.png)
 
 * **Raspisane putanje u kontrolom grafu:** 
 * 
@@ -81,25 +81,33 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 | Tehnika testiranja | Primjenjiva? (Da/Ne) | Obrazloženje (ako nije primjenjiva) |Naziv unit test metoda u kodu |
 | :--- | :---: | :--- | :---: |
-| **Statement coverage** | `[Da/Ne]` | `[npr. /]` |  
-| **Branch (Decision) coverage** | `[Da/Ne]` | `[npr. /]` |  |
-| **Condition coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **MCDC coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **Loop coverage** | `[Da/Ne]` | `[npr. Nema petlji]` | |
-| **Data flow coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **Path coverage** | `[Da/Ne]` | `[npr. Beskonačan broj puteva zbog petlje]` |  |
+| **Statement coverage** | `[Da]` | `[Preporuka_NullAnswerIds_ReturnsBadRequest (uz ostale testove koji zajedno izvršavaju sve linije metode)]` |  
+| **Branch (Decision) coverage** | `[Da/Ne]` | `[Preporuka_ValidAnswerIds_ContinuesToRecommendationCalculation, Preporuka_CloserShampooReplacesFartherCandidate, Preporuka_FartherShampooDoesNotReplaceCloserCandidate]` |  |
+| **Condition coverage** | `[Da]` | `[Preporuka_NullAnswerIds_ReturnsBadRequest, Preporuka_NegativeAnswerId_ReturnsBadRequest, Preporuka_MaskaCategory_SelectsMaskClosestToScore, Preporuka_UljeCategory_ReachesSharedMaskaUljeBranch]` | |
+| **MCDC coverage** | `[Da]` | `[Preporuka_NullAnswerIds_ReturnsBadRequest, Preporuka_NegativeAnswerId_ReturnsBadRequest, Preporuka_ValidAnswerIds_ContinuesToRecommendationCalculation, Preporuka_MaskaCategory_SelectsMaskClosestToScore, Preporuka_UljeCategory_ReachesSharedMaskaUljeBranch]` | |
+| **Loop coverage** | `[Da]` | `[Preporuka_NoMatchingAnswers_CalculatesRecommendationForZeroPoints, Preporuka_MultipleAnswers_SumsAllPointsBeforeSelectingProduct]` | |
+| **Data flow coverage** | `[Da]` | `[Preporuka_MultipleAnswers_SumsAllPointsBeforeSelectingProduct]` | |
+| **Path coverage** | `[Da]` | `[Preporuka_MissingCategories_OmitsMissingRecommendations (uz ostale testove koji pokrivaju nezavisne izvršne puteve metode)]` |  |
 
 ### 2.2. Dizajnirani testni slučajevi (Pregled)
 
 | ID testa | Naziv unit test metode u kodu | Ulazni parametri | Očekivani izlaz / ponašanje | Koju granu / putanju pokriva (čvorovi sa CFG-a) |
 | :--- | :--- | :--- | :--- | :--- |
-| **TC-01** | `NazivTesta_1` | `[ulaz]` | `[izlaz]` | `[npr. 1 -> 2 -> 4 -> 8]` |
-| **TC-02** | `NazivTesta_2` | `[ulaz]` | `[izlaz]` | `[npr. 1 -> 2 -> 3 -> 5 -> 8]` |
-| **TC-03** | `[...]` | `[...]` | `[...]` | `[...]` |
+| **TC-01** | `Preporuka_NullAnswerIds_ReturnsBadRequest` | `odgovorIds = null` | `BadRequestObjectResult` sa porukom `"Odabrani odgovori nisu ispravni."` | P1: `1 -> 3 -> 30` |
+| **TC-02** | `Preporuka_NegativeAnswerId_ReturnsBadRequest` | `odgovorIds = [-1]` | `BadRequestObjectResult` sa porukom o neispravnim odgovorima | P2: `1 -> 2 -> 3 -> 30` |
+| **TC-03** | `Preporuka_ValidAnswerIds_ContinuesToRecommendationCalculation` | `odgovorIds = [1]; odgovor 1 ima 2 boda; Šampon ima poeniPr = 2` | `JsonResult` sa tačno jednom preporukom za Šampon | P5: `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30` |
+| **TC-04** | `Preporuka_NoMatchingAnswers_CalculatesRecommendationForZeroPoints` | `odgovorIds = [999]; nema odgovora sa tim ID-em; Šampon ima poeniPr = 0` | `JsonResult` sa Šamponom za nula bodova | P3/P4: `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30` |
+| **TC-05** | `Preporuka_MultipleAnswers_SumsAllPointsBeforeSelectingProduct` | `odgovorIds = [1, 2]; odgovori imaju 1 i 3 boda; Regenerator ima poeniPr = 4` | `JsonResult` sa proizvodom `Proizvod sa četiri boda` | P7: `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 21 -> 23 -> 24 -> 25 -> 26 -> 27 -> 29 -> 30` |
+| **TC-06** | `Preporuka_CloserShampooReplacesFartherCandidate` | `ukupno bodova = 3; Šamponi imaju poeniPr = 8 i 4` | vraća bliži Šampon sa poeniPr = 4 umjesto Šampona sa poeniPr = 8 | P6: drugi kandidat sa manjom razlikom ažurira preporuku |
+| **TC-07** | `Preporuka_FartherShampooDoesNotReplaceCloserCandidate` | `ukupno bodova = 3; Šamponi imaju poeniPr = 3 i 9` | vraća prvi, najbliži Šampon sa poeniPr = 3 | P5/P6: grana `razlika < najmanjaRazlikaSampon` je jedno; drugo je lažno |
+| **TC-08** | `Preporuka_MaskaCategory_SelectsMaskClosestToScore` | `ukupno bodova = 2; Maska ima poeniPr = 6 i 2; Ulje ima poeniPr = 1` | vraća bližu Masku sa poeniPr = 2 | P9/P11: `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> ... -> 29 -> 30` |
+| **TC-09** | `Preporuka_UljeCategory_ReachesSharedMaskaUljeBranch` | `ukupno bodova = 5; Ulje ima poeniPr = 5` | vraća proizvod `Odabrano ulje` | P10: `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 17 -> 18 -> 19 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 28 -> 29 -> 30` |
+| **TC-10** | `Preporuka_MissingCategories_OmitsMissingRecommendations` | `odgovorIds = [1]; poeni = 1; baza ima samo Ulje sa poeniPr = 1` | `JsonResult` sa jednom preporukom, bez `sampon` i `regenerator` preporuka | P13/P14/P15 kombinacija: samo Maska/Ulje kandidat nije ni `null`, dok su ostale kategorije `null` |
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
-  `(slika)`
+ ![Test Runner](dodatak_izvjestaju/irma_ibrovic/test-runner.png)
+![Code Coverage](dodatak_izvjestaju/irma_ibrovic/code-coverage.png)
 
 ---
 
