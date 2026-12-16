@@ -29,11 +29,11 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 ### 1.2. Kontrolni graf i IDE Code Metrics
 * **Rukom nacrtan kontrolni graf (CFG):** 
-* 
+
   ![Kontrolni graf](dodatak_izvjestaju/irma_ibrovic/graf_slika.jpeg)
 
 * **Screenshot IDE Code Metrics alata:**
-* 
+
  ![Code metrics screenshot](dodatak_izvjestaju/irma_ibrovic/codemetrics.png)
 
 * **Raspisane putanje u kontrolom grafu:** 
@@ -62,9 +62,9 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
  
 * P12 (proizvod kategorije koja nije Šampon, Regenerator, Maska ni Ulje – grana 17 -> 20): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 17 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30
 
-* P13 (pronađen samo Šampon, dok su regenerator i maskaUlje null): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30
+* P13 (pronađeni Šampon i Regenerator, dok je Maska/Ulje null): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27 -> 29 -> 30
 
-* P14 (pronađen samo Regenerator, dok su sampon i maskaUlje null): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 21 -> 23 -> 24 -> 25 -> 26 -> 27 -> 29 -> 30
+* P14 (pronađeni Šampon i Maska, dok je Regenerator null): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 28 -> 29 -> 30
 
 * P15 (pronađene sve tri preporuke: Šampon, Regenerator i Maska/Ulje): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27 -> 28 -> 29 -> 30
 
@@ -93,16 +93,16 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 | ID testa | Naziv unit test metode u kodu | Ulazni parametri | Očekivani izlaz / ponašanje | Koju granu / putanju pokriva (čvorovi sa CFG-a) |
 | :--- | :--- | :--- | :--- | :--- |
-| **TC-01** | `Preporuka_NullAnswerIds_ReturnsBadRequest` | `odgovorIds = null` | `BadRequestObjectResult` sa porukom `"Odabrani odgovori nisu ispravni."` | P1: `1 -> 3 -> 30` |
-| **TC-02** | `Preporuka_NegativeAnswerId_ReturnsBadRequest` | `odgovorIds = [-1]` | `BadRequestObjectResult` sa porukom o neispravnim odgovorima | P2: `1 -> 2 -> 3 -> 30` |
-| **TC-03** | `Preporuka_ValidAnswerIds_ContinuesToRecommendationCalculation` | `odgovorIds = [1]; odgovor 1 ima 2 boda; Šampon ima poeniPr = 2` | `JsonResult` sa tačno jednom preporukom za Šampon | P5: `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30` |
-| **TC-04** | `Preporuka_NoMatchingAnswers_CalculatesRecommendationForZeroPoints` | `odgovorIds = [999]; nema odgovora sa tim ID-em; Šampon ima poeniPr = 0` | `JsonResult` sa Šamponom za nula bodova | `1 -> 2 -> 4 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30` |
-| **TC-05** | `Preporuka_MultipleAnswers_SumsAllPointsBeforeSelectingProduct` | `odgovorIds = [1, 2]; odgovori imaju 1 i 3 boda; Regenerator ima poeniPr = 4` | `JsonResult` sa proizvodom `Proizvod sa četiri boda` | `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 21 -> 23 -> 24 -> 25 -> 26 -> 27 -> 29 -> 30` |
-| **TC-06** | `Preporuka_CloserShampooReplacesFartherCandidate` | `ukupno bodova = 3; Šamponi imaju poeniPr = 8 i 4` | vraća bliži Šampon sa poeniPr = 4 umjesto Šampona sa poeniPr = 8 | `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30` |
-| **TC-07** | `Preporuka_FartherShampooDoesNotReplaceCloserCandidate` | `ukupno bodova = 3; Šamponi imaju poeniPr = 3 i 9` | vraća prvi, najbliži Šampon sa poeniPr = 3 | `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 9 -> 10 -> 11 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30` |
-| **TC-08** | `Preporuka_MaskaCategory_SelectsMaskClosestToScore` | `ukupno bodova = 2; Maska ima poeniPr = 6 i 2; Ulje ima poeniPr = 1` | vraća bližu Masku sa poeniPr = 2 | `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> 9 -> 10 -> 13 -> 16 -> 17 -> 18 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 28 -> 29 -> 30` |
-| **TC-09** | `Preporuka_UljeCategory_ReachesSharedMaskaUljeBranch` | `ukupno bodova = 5; Ulje ima poeniPr = 5` | vraća proizvod `Odabrano ulje` | P10: `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 17 -> 18 -> 19 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 28 -> 29 -> 30` |
-| **TC-10** | `Preporuka_MissingCategories_OmitsMissingRecommendations` | `odgovorIds = [1]; poeni = 1; baza ima samo Ulje sa poeniPr = 1` | `JsonResult` sa jednom preporukom, bez `sampon` i `regenerator` preporuka | `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 17 -> 18 -> 19 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 28 -> 29 -> 30` |
+| **TC-01** | `Preporuka_NullAnswerIds_ReturnsBadRequest` | `odgovorIds = null` | `BadRequestObjectResult` sa porukom `"Odabrani odgovori nisu ispravni."` | **P1**: `1 -> 3 -> 30` |
+| **TC-02** | `Preporuka_NegativeAnswerId_ReturnsBadRequest` | `odgovorIds = [-1]` | `BadRequestObjectResult` sa porukom o neispravnim odgovorima | **P2**: `1 -> 2 -> 3 -> 30` |
+| **TC-03** | `Preporuka_ValidAnswerIds_ContinuesToRecommendationCalculation` | `odgovorIds = [1]; odgovor 1 ima 2 boda; Šampon ima poeniPr = 2` | `JsonResult` sa tačno jednom preporukom za Šampon | **P5**: `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30` |
+| **TC-04** | `Preporuka_NoMatchingAnswers_CalculatesRecommendationForZeroPoints` | `odgovorIds = [999]; nema odgovora sa tim ID-em; Šampon ima poeniPr = 0` | `JsonResult` sa Šamponom za nula bodova | **P5 – grana Šampon** (petlja odgovora 0 iteracija): `1 -> 2 -> 4 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30` |
+| **TC-05** | `Preporuka_MultipleAnswers_SumsAllPointsBeforeSelectingProduct` | `odgovorIds = [1, 2]; odgovori imaju 1 i 3 boda; Regenerator ima poeniPr = 4` | `JsonResult` sa proizvodom `Proizvod sa četiri boda` | **P7 – grana Regenerator** (petlja odgovora 2 iteracije): `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 21 -> 23 -> 24 -> 25 -> 26 -> 27 -> 29 -> 30` |
+| **TC-06** | `Preporuka_CloserShampooReplacesFartherCandidate` | `ukupno bodova = 3; Šamponi imaju poeniPr = 8 i 4` | vraća bliži Šampon sa poeniPr = 4 umjesto Šampona sa poeniPr = 8 | **P6**: `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30` |
+| **TC-07** | `Preporuka_FartherShampooDoesNotReplaceCloserCandidate` | `ukupno bodova = 3; Šamponi imaju poeniPr = 3 i 9` | vraća prvi, najbliži Šampon sa poeniPr = 3 | **P5/P6 – grana Šampon** (drugi kandidat se odbacuje): `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 9 -> 10 -> 11 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30` |
+| **TC-08** | `Preporuka_MaskaCategory_SelectsMaskClosestToScore` | `ukupno bodova = 2; Maska ima poeniPr = 6 i 2; Ulje ima poeniPr = 1` | vraća bližu Masku sa poeniPr = 2 | **P9/P10/P11 – grane Maska i Ulje**: `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> 9 -> 10 -> 13 -> 16 -> 17 -> 18 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 28 -> 29 -> 30` |
+| **TC-09** | `Preporuka_UljeCategory_ReachesSharedMaskaUljeBranch` | `ukupno bodova = 5; Ulje ima poeniPr = 5` | vraća proizvod `Odabrano ulje` | **P10**: `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 17 -> 18 -> 19 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 28 -> 29 -> 30` |
+| **TC-10** | `Preporuka_MissingCategories_OmitsMissingRecommendations` | `odgovorIds = [1]; poeni = 1; baza ima samo Ulje sa poeniPr = 1` | `JsonResult` sa jednom preporukom, bez `sampon` i `regenerator` preporuka | **P10**: `1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 17 -> 18 -> 19 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 28 -> 29 -> 30` |
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
