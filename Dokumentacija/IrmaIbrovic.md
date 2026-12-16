@@ -120,10 +120,10 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** | `[hash]` | Početno stanje metode `Preporuka` | `[119.19 μs]` | `[41 KB]` | `[15]` | `[43]` |
-| **1. Zamjena LINQ Any i EF Core change tracking** | `[hash]` | `Validacija ID-eva koristi for petlju umjesto Any(), a read-only upiti koriste AsNoTracking().` | `[90.49 μs]` | `[37.63 KB]` | `[16]` | `[42]` |
-| **2. Switch / izbjegavanje nepotrebnog računanja** | `[hash]` | `Preporuka2 koristi switch po kategoriji i računa razliku bodova samo za podržane kategorije.` | `[91.65 μs]` | `[37.63 KB]` | `[16]` | `[41]` |
-| **3. Smanjenje alokacija pri formiranju rezultata** | `[hash]` | `Preporuka3 unaprijed alocira listu kapaciteta tri i dodaje samo pronađene preporuke, bez privremenih null elemenata i LINQ Where.` | `[97.93 μs]` | `[37.87 KB]` | `[16]` | `[40]` |
+| **0. Baseline (prije tuninga)** | `[f6efcb6]` | Početno stanje metode `Preporuka` | `[119.19 μs]` | `[41 KB]` | `[15]` | `[43]` |
+| **1. Zamjena LINQ Any i EF Core change tracking** | `[1004435]` | `Validacija ID-eva koristi for petlju umjesto Any(), a read-only upiti koriste AsNoTracking().` | `[90.49 μs]` | `[37.63 KB]` | `[16]` | `[42]` |
+| **2. Switch / izbjegavanje nepotrebnog računanja** | `[2a3d5b6]` | `Preporuka2 koristi switch po kategoriji i računa razliku bodova samo za podržane kategorije.` | `[91.65 μs]` | `[37.63 KB]` | `[16]` | `[41]` |
+| **3. Smanjenje alokacija pri formiranju rezultata** | `[6ea83d5]` | `Preporuka3 unaprijed alocira listu kapaciteta tri i dodaje samo pronađene preporuke, bez privremenih null elemenata i LINQ Where.` | `[97.93 μs]` | `[37.87 KB]` | `[16]` | `[40]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
