@@ -370,6 +370,13 @@ public class AnketaControllerTests
         Assert.Equal(expectedCount, recommendations.Count());
     }
 
+
+
+
+
+
+
+
     // White-box metoda: line/statement coverage - neispravan ulaz (odgovorIds je null)
     [Fact]
     public async Task Preporuka_NullAnswerIds_ReturnsBadRequest()
