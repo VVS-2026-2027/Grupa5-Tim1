@@ -120,14 +120,14 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** | `[hash]` | Početno stanje metode | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **1. [Naziv tehnike 1]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **2. Switch / izbjegavanje nepotrebnog računanja** | `[hash]` | `[Preporuka2 koristi switch po kategoriji i računa razliku bodova samo za podržane kategorije.]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **0. Baseline (prije tuninga)** | `[hash]` | Početno stanje metode `Preporuka` | `[119.19 μs]` | `[41 KB]` | `[15]` | `[43]` |
+| **1. Zamjena LINQ Any i EF Core change tracking** | `[hash]` | `Validacija ID-eva koristi for petlju umjesto Any(), a read-only upiti koriste AsNoTracking().` | `[90.49 μs]` | `[37.63 KB]` | `[16]` | `[42]` |
+| **2. Switch / izbjegavanje nepotrebnog računanja** | `[hash]` | `Preporuka2 koristi switch po kategoriji i računa razliku bodova samo za podržane kategorije.` | `[91.65 μs]` | `[37.63 KB]` | `[16]` | `[41]` |
+| **3. Smanjenje alokacija pri formiranju rezultata** | `[hash]` | `Preporuka3 unaprijed alocira listu kapaciteta tri i dodaje samo pronađene preporuke, bez privremenih null elemenata i LINQ Where.` | `[97.93 μs]` | `[37.87 KB]` | `[16]` | `[40]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
- **Kratka analiza (maksimalno 4 rečenice):** `[Prokomentarisati utjecaj tuninga na brzinu/memoriju i objasniti zašto je došlo do promjene McCabe metrike i Indeksa održavanja.]`
+ **Kratka analiza (maksimalno 4 rečenice):** `[U odnosu na baseline (119.19 μs, 41 KB), Preporuka1 je najbrža sa 90.49 μs i smanjuje alokacije na 37.63 KB; Preporuka2 postiže 91.65 μs uz iste alokacije, dok je Preporuka3 najsporija tuning verzija sa 97.93 μs i 37.87 KB. McCabeova kompleksnost raste sa 15 na 16 jer Preporuka1 zamjenjuje jedan složeni uslov dodatnim zasebnim grananjem za null i uslovom u for-petlji, što uvodi još jednu odluku; kasnije verzije zadržavaju tu odluku. MI pada sa 43 na 40 jer tuning metode ponavljaju cijelu logiku umjesto da je izdvoje u zajedničku metodu, čime raste broj linija i ukupna složenost koda.]`
 
 ---
 
