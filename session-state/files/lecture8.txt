@@ -1,0 +1,528 @@
+WHITE-BOXTESTIRANJE SOFTVERA 
+
+
+
+
+
+
+
+
+
+PREDAVANJE 8
+
+
+
+
+Šta smo do sada radili?
+Provodili smo aktivnosti vezane za osiguranje kvaliteta softvera - metode verifikacije.
+Metode verifikacije (pregled, inspekcija, prolaz-kroz, statičke analize) koda primjenjuju se u cilju kontrole i poboljšanja koda bez stvarnog pokretanja/izvršavanja koda. 
+Unit testiranje s dokazivanjem se provodi pokretanjem odvojenih cjelina koda kroz unit framework.
+
+Bez obzira što statičke metode verifikacije daju dobre rezultate u identifikaciji pogrešaka u  kodu,  one nikada ne mogu zamijeniti testiranje softvera pri njegovom izvršavanju. 
+
+Uvod u proces testiranja
+Testiranje softvera je proces provjere ispravnosti rada softvera i pronalaženja grešaka koje mogu narušiti njegovu funkcionalnost.
+
+Proces testiranja softvera
+Određivanje strategije testiranja – izbor pristupa testiranju (black-box, white-box, gray-box), određivanje  strategije integracijskog testiranja (big-bang, inkrementalni pristup…), postavljanje ciljeva testiranja.
+Planiranje testova – resursi, raspored, alati, rizici.
+Dizajn testova – odabir testnih tehnika i kriterija, kreiranje testnih slučajeva, priprema testnih podataka i određivanje očekivanih rezultata.
+Izvršavanje testova – pokretanje testova i  zapisivanje  rezultata.
+Izvještavanje – analiza rezultata i zapisa o  greškama.
+
+Navedeni elementi čine osnovu svakog testnog plana, što će se detaljnije obrađivati kroz naredne tematske jedinice.
+
+Klasifikacija softverskih testova
+Softverski testovi mogu se klasificirati u skladu s:
+Pristupom  testiranju 
+McCall softverskim karakteristikama
+
+
+Klasifikacija prema pristupu testiranju 
+
+Zavisno od toga provodi li se testiranje softvera isključivo na osnovu ulaza i izlaza ili se pritom koristi i interna struktura softvera, prema IEEE (1990) razlikuje se:
+Black-box testiranje
+White-box testiranje
+
+ Black-box testiranje
+
+Black-box testiranje otkriva greške (bugove) analizom ulaza i izlaza tokom izvršavanja programa, pri čemu se ne koristi uvid u internu strukturu koda.
+
+Primjenjuje se za funkcionalno testiranje (provjera izvršava li softver ispravno predviđene funkcionalnosti).
+
+Osim funkcionalnih, ovim pristupom mogu se testirati i nefunkcionalni aspekti, poput performansi, upotrebljivosti, sigurnosti i kompatibilnosti.
+
+
+
+
+ White-box testiranje 
+Ispituje internu strukturu i logiku  koda s ciljem  otkrivanja  grešaka. 
+
+Termin   white-box koristi se kako bi se naglasila razlika u odnosu na black-box pristup, gdje se unutrašnjost sistema ne vidi.
+
+Naziva se i:  glass-box, strukturalno testiranje. 
+
+Ponekad se koristi i gray-box testiranje, koje predstavlja kombinaciju prethodna dva pristupa jer se zasniva na djelimičnom poznavanju interne strukture sistema.
+
+Klasifikacija u skladu sa karakteristikama kvaliteta softvera
+McCall’s  model uspostavlja vezu između testova i karakteristika softvera (tabela 1).
+
+
+Primjenjivost  white-box ili black-box pristupa testiranja varira u zavisnosti od vrste testiranja.
+Testiranje zavisi i od vrste aplikacije -  web aplikacija, mobilna aplikacija, testiranje igara... 
+
+ 
+WHITE-BOX TESTIRANJE
+
+
+White-box testiranje Ispituje internu strukturu i logiku  koda s ciljem otkrivanja  grešaka. 
+
+Obično se primjenjuje na sigurnosno-kritične sisteme, gdje je važno da svi dijelovi koda budu testirani i ispravni.
+
+Pored testera i developer mora  poznavati  principe i tehnike white-box testiranja. 
+
+U agilnom testiranju postoji unakrsno-funkcionalan agilni tim u kojem testeri i developeri rade skupa.
+
+Primjena white-box pristupa
+White-box testiranje omogućava  (vidljivo u tabeli 1):
+izvršavanje testova procesiranja podataka i korektnosti  računanja - provjerava korektnost logike i matematičkih operacija unutar koda, 
+testiranje kvaliteta softvera u odnosu na standarde - provjerava zadovoljava li modul  interne i vanjske standarde,
+testiranje održavanja - procjenjuje koliko je modul ili sistem  jednostavan za održavanje i nadogradnju,
+testiranje  ponovne upotrebe koda - provjerava zadovoljava li modul predložen za ponovno korištenje standarde i procedure za uključivanje u biblioteku komponenti.
+Testovi procesiranje podataka i korektnosti računanja 
+
+Svrha: 
+Provjera svake operacije računanja unutar sekvence operacija kako bi se osigurala ispravnost procesiranja podataka.
+
+Pristup: 
+Testiranje se provodi pomoću pripremljenih testnih slučajeva.
+
+Struktura testnog slučaja:
+ Ulazni podaci - konkretni podaci koji se daju modulu.
+Očekivani izlazi - rezultati koji se očekuju na osnovu ulaznih podataka.
+
+Modul se izvršava s zadanim ulazima, a dobiveni izlazi se porede s očekivanim. 
+Konačni cilj je verifikacija da modul vraća ispravne rezultate.
+
+Pokrivenost iskaza/linija  (Statement/Line coverage) - planiranje testova da  pokriju (obuhvate)  sve linije u programskom kodu.   
+Pokrivenost grana/odluka (Branch/Decision coverage) - planiranje testova da pokriju sve odluke u kodu.
+Pokrivenost uslova (Condition coverage) - planiranje testova da pokriju pojedinačne dijelove složenih logičkih uslova.
+Modifikovana  pokrivenost  uslova/odluka  (Modified condition/decision coverage  - MCDC) - planiranje testova za pokrivenost uslova i grana.
+Pokrivenost petlji (Loop coverage) - planiranje testova za pokrivenost petlji.
+Pokrivenost toka podataka (Data flow coverage) - planiranje testova za korištenje i definiciju podataka kroz kod.
+Pokrivenost puteva (Path coverage) - planiranje testova da pokriju sve logičke puteve u programskom kodu.
+
+
+
+
+Tehnike white-box testiranja
+Pokrivenost iskaza/linija (Statement/Line coverage)
+Strategija ima težnju da dizajnira testne slučajeve tako da se svaki iskaz, tj. svaka linija koda izvrši barem jednom.
+Pokrivenost iskaza  = ukupan broj iskaza obuhvaćenih  testovima u odnosu na ukupan broj iskaza u modulu.
+Ako su svi iskazi obuhvaćeni, tada je 100% pokrivenost  iskaza.
+Cilj je postići 100% pokrivenost iskaza  uz  minimalan broj testnih slučajeva -testova.
+
+
+
+
+
+
+public int Racunaj(int x, int y)
+{
+        
+        if (x > y)
+            x = x - y;
+        else
+            y = y - x;
+    
+    return x;
+}
+Testni slučajevi: 
+TC1: (x=4,y=3)  
+TC2: (x=3,y=4)
+Osiguravaju da se svi iskazi (sve linije)  izvrše barem jednom.
+Usložnjavanjem koda  je teže dizajnirati testne slučajeve koji će osigurati da se svaka linija koda izvrši barem jednom. 
+Postoje i diskusije o tome implicira li 100% pokrivenost linija (line coverage) 100% pokrivenost iskaza (statement coverage).
+Zavisi  od stila pisanja programa. Jedna linija može sadržavati više iskaza. 
+U tom slučaju 100% pokrivenost linija ne implicira 100% pokrivenost iskaza. 
+Pokrivenost linija vs. pokrivenost iskaza
+
+
+
+
+Minimalan broj testnih slučajeva
+int c;
+int a = Console.ReadLine();
+int b = Console.ReadLine();
+   
+   c=a+b;
+    
+if (c > 100)
+   Console.WriteLine("C veće");
+
+if (a > 50)
+     Console.WriteLine("A veće");
+
+
+Da li se pomoću TC1 i TC2 postiže 100% pokrivenost iskaza?
+TC1: (a=40,b=70)  
+TC2: (a=60,b=50)
+Da!
+
+Međutim, uspješan dizajn testova znači da se koristi minimalan broj testnih slučajeva kako bi se postigla 100% pokrivenost iskaza.
+U ovom slučaju dovoljan je samo jedan testni slučaj za 100% pokrivenost:
+ 	TC2: (a=60, b=50).
+
+
+    
+Primjenom ove strategije dizajnira se minimalan broj testnih slučajeva koji imaju za cilj da se svi mogući ishodi odluka (grana) u kodu izvrše.
+Odluke u kodu uključuju: if, while, do while, for, switch…
+If i  while iskazi  se testiraju i s pozitivno i s negativno procijenjenim povezanim logičkim uslovom.
+Switch iskaz se testira tako da se obuhvati svaka case i default grana. Ako ne postoji default grana,  switch se testira i sa vrijednošću koja ne odgovara nijednoj case grani. 
+
+Ova strategija  postavlja  strože zahtjeve  u odnosu na strategiju pokrivenosti iskaza.   
+
+Pokrivenost odluka/grana 
+(Decision/Branch coverage)
+ Primjer 1
+ if (x > 3)
+  Console.WriteLine("Pokrivenost odluka");
+
+
+
+ 
+Primjer 2
+1 odluka – 2 ishoda
+TC1: x = 5 
+TC2: x = 1
+Sa 2 testna slučaja  će se postići 100% pokrivenost odluka. 
+if (starost < 18)
+      return "Kandidat je maloljetan!";
+ else if (starost > 30)
+       return "Kandidat ima previše godina!";
+       else
+        return "Kandidat ispunjava uslove!";
+Testni slučajevi da se postigne  100% pokrivenost  odluka:
+TC1:  starost = 17
+TC2:  starost = 35
+TC3:  starost = 28
+Sa 3 testna slučaja  će se postići 100% pokrivenost  odluka. 
+Pokrivenost  odluka – primjeri
+Pitanje: Koliko testnih slučajeva je potrebno da se postigne 100% pokrivenost odluka (decision coverage)?
+Dovoljan je 1 testni slučaj. Npr., lista koja završava s -1 (4, 6, 3, -1) izvršit će petlju 3 puta i izaći 4. put. Na taj način će se while petlja testirati za oba ishoda (uslov je tačan 3 puta, a jednom netačan).
+Jedan testni slučaj s minimalnom listom (1, -1) također će postići 100% pokrivenost odluka.
+
+Pitanje: Koja bi se pokrivenost odluka postigla s ulazom a = -1?
+Postigla bi se pokrivenost od 50%. Ulazna vrijednost -1 uzrokuje da uslov while petlje odmah bude netačan (false), čime se petlja preskače i pokriva se samo ishod izlaska iz petlje.
+
+Pokrivenost odluka – primjer s petljom
+ 
+int a, brojac=0 ;
+a = Console.ReadLine();
+
+while (a != -1)
+{
+  brojac = brojac +1 ;
+   a = Console.ReadLine();
+}
+Console.WriteLine("U listi je brojeva {0}", brojac);
+ 
+ 
+
+Tehnika strukturalnog testiranja koja provjerava svaki pojedinačni logički uslov unutar složenih izraza (if, while, do...while).
+Pomaže u otkrivanju grešaka sa logičkim i relacionim operatorima, kao i pogrešno postavljenim zagradama.
+Primjer: if (!done && (value < 100 || c == 'x')) → analiziraju se 3 uslova (!done, value < 100, c == 'x‘).
+
+Dvije varijante ove tehnike:
+Osnovna pokrivenost uslova (Condition Coverage): Svaki pojedinačni logički uslov mora barem jednom biti procijenjen kao istinit (true) i barem jednom kao lažan (false). Broj testnih slučajeva raste linearno.
+Višestruka pokrivenost uslova (Multiple Condition Coverage): Testiraju se sve moguće kombinacije stanja uslova pomoću tabele istinitosti. Broj testova raste eksponencijalno  2N. Za primjer iznad to je 23 = 8 testova.
+Pokrivenost uslova 
+(Condition coverage)
+
+Osnovna pokrivenost uslova - primjer
+int x = int.Parse(Console.ReadLine());
+int y = int.Parse(Console.ReadLine());
+
+
+ 
+if  ((x == 0) ||  (y > 0))      
+   y = y/x;
+else
+  x = y+2;
+ 
+Console.WriteLine(x);
+Testni slučajevi korištenjem  pokrivenosti odluka  (decision coverage):
+TC1: x = 5, y = 5
+TC2: x = 5, y = -5
+U skladu s decision coverage ovaj kod je bez grešaka - bug free.
+
+Da li je ovaj kod bug free?
+Šta ako je?   X = 0, y = 5
+
+Pokrivenost uslova (condition coverage) testira svaki uslov (condition) u true i false stanju.
+Prikazani if  ima dva uslova  x == 0 ili y > 0. 
+   TC1: x = 0, y = -5
+   TC2: x = 5, y = 5
+Izvršavanjem testnih slučajeva kreiranih po pokrivenosti uslova otkriva se greška.
+
+
+Modifikovana pokrivenost uslova i odlukaModified Condition/Decision Coverage - MCDC
+
+Pokrivenost odluka ispituje  svaku odluku sa True i False.
+Pokrivenost uslova  ispituje svaki pojedinačni uslov sa True i False.
+MCDC kombinuje prednosti oba pristupa, ali značajno smanjuje broj potrebnih testova (umjesto 2N potrebno je  obično  N + 1 testova).
+Testiraju se samo ključne kombinacije u kojima promjena jednog uslova samostalno mijenja ishod odluke (iz True u False ili obrnuto), što značajno smanjuje broj testova i troškove.
+
+public void funcMCDC(bool a, bool b, bool c)
+{
+     if (a && b && c)
+     Console.WriteLine("MCDC");
+}
+
+Za a razmatramo koji testni slučajevi pokrivaju situaciju da se a mijenja iz True u False i da  ta promjena  utiče  na ishod. 
+Pri tome b  i  c se ne mijenjaju.  
+To je testni slučaj 1 i testni slučaj 5.
+Za b
+Želimo da se vrijednost b mijenja dok se vrijednosti varijabli a i  c ne mijenjaju, a ishod se mijenja iz True u False.
+To je testni slučaj 1 i testni slučaj 3.
+Za c
+Želimo da se vrijednost c mijenja dok se vrijednosti varijabli a i  b ne mijenjaju, a ishod se mijenja iz True u False.
+To je testni slučaj 1 i testni slučaj 2.
+
+
+Zaključak: Potrebna su 4 testna slučaja   1, 2, 3 i 5.
+Slučajevi 4, 6, 7  i 8 ne daju dodatnu vrijednost. 
+
+MCDC – primjer 
+
+Petlje su osnova mnogih algoritama i zahtijevaju pažljivo i sistematično testiranje da bi se pokrili svi mogući scenariji izvođenja.
+
+Jednostavna petlja sa n prolaza
+preskočiti unutrašnjost petlje (0 prolaza)
+jedan prolazak kroz petlju
+dva prolaska kroz petlju
+m prolazaka kroz petlju gdje je m < n (slučajan broj prolaza ispod maksimalnog broja)
+(n-1), (n), (n+1) prolazaka kroz petlju (granični slučajevi)
+
+Ugniježdene petle
+početak testiranja sa  unutrašnjom petljom; sve ostale petlje se postavljaju na minimalni broj prolaza
+primijeniti iste testove kao za jednostavnu petlju sa n prolaza
+ponavljati isti postupak za sve vanjske petlje
+
+ Povezane petlje
+ako su petlje nezavisne, testira se svaka zasebno kao jednostavna petlja sa n prolaza
+ako su  petlje zavisne, tretiraju se kao ugniježdene petlje
+
+
+
+Pokrivenost petlji 
+(Loop coverage)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Formirati testne slučajeve
+Za  tačku 1:  TC1:  25 (ulazna vrijednost)   Loop coverage  (izlazna vrijednost)
+Izvršiti program
+    Unesite broj 
+    25
+Program će ispisati Loop coverage (test je prošao)
+
+
+Pokrivenost petlji (Loop coverage) - Primjena strategije za jednostavnu petlju sa n prolaza
+
+1. Preskočiti unutrašnjost (tijelo) petlje
+                              count = 25
+2. Uraditi  1 prolaz kroz petlju  
+                 count = 19
+3. Uraditi 2 prolaza kroz petlju
+                count = 18
+4. Uraditi slučajan broj prolaza kroz petlju
+                              count = 10
+5. Uraditi  n, n-1, n+1  prolaza kroz  petlju   
+n znači maksimalni broj prolaza kroz petlju
+        count = 1, count = 0, count = -1
+
+
+
+Console.WriteLine("Unesite broj:");
+int count = int.Parse(Console.ReadLine());
+ 
+while ((count < 20) && (count >=0))
+{
+   Console.WriteLine("Count je {0}",count);
+    count=count +1 ;
+}
+ Console.WriteLine("Loop coverage");
+ 
+Pokrivenost petlji (Loop coverage) - Primjena strategije za ugniježđene petlje
+Console.WriteLine("Unesi broj 1:");
+int count1 = int.Parse(Console.ReadLine());
+
+Console.WriteLine("Unesi broj 2:");
+int count2 = int.Parse(Console.ReadLine());
+
+for (int i = 0; i < count1; i++)
+    for (int j = 0; j < count2; j++)
+        Console.WriteLine("Count je ({0}, {1})", i, j);
+Postupak testiranja kreće od unutrašnje petlje (dok je vanjska na minimumu), a zatim se prelazi na vanjsku petlju.
+Za unutrašnju petlju (vanjska na minimumu: count1 = 1):
+1. Preskočiti unutrašnjost (tijelo) petlje
+    count1=1, count2=0
+
+ 2. Uraditi  1 prolaz kroz petlju
+    count1 = 1, count2 = 1
+
+3. Uraditi 2 prolaza kroz petlju 
+ 	count1 = 1, count2 = 2
+
+4. Uraditi slučajan broj prolaza kroz petlju
+	count1 = 1, count2 = 5
+5. Uraditi n, n-1, n+1 prolaza kroz unutrašnju  petlju
+
+Koje su vrijednosti za n, n-1, i n+1 ovdje?
+ Nema smisla testirati sa maksimalnim n za count2 
+(granica je int.MaxValue), jer bi izvršavanje trajalo predugo 
+ili bi došlo do greške.
+
+Zatim se isti postupak primjenjuje na vanjsku petlju, dok se unutrašnja postavlja na tipičnu vrijednost (count2 = 2). 
+Prvi korak je preskakanje tijela vanjske petlje (count1 = 0, count2 = 2).
+
+Testni slučajevi se dizajniraju tako da pokrivaju putanje od definicije do upotrebe varijable (definition-use / DU putanje).
+Ova tehnika omogućava otkrivanje grešaka kao što su neinicijalizirane varijable, pogrešno inicijalizirane varijable ili varijable koje su definisane, a nikada nisu iskorištene.
+Za velike module sa puno varijabli i veza, tehnika postaje nepraktična, jer broj putanja može eksponencijalno rasti.
+Pogodna je za dijelove koda sa ugniježđenim if iskazima i petljama, gdje se tačno može pratiti tok varijabli.
+
+Pokrivenost toka podataka
+(Data flow coverage)
+ 
+Pokrivenost puteva (path coverage)
+
+Motivacija testiranja puteva je da se postigne kompletna pokrivenost programskog koda testirajući sve njegove moguće puteve izvršavanja.   
+Mogući putevi u softverskim modulima se kreiraju u skladu sa uslovnim iskazima kao što su:  IF–THEN–ELSE , DO WHILE, WHILE …
+Zbog visokog stepena detaljnosti zahtijeva više resursa i testnih slučajeva, pa se najčešće primjenjuje za kritične dijelove koda.
+Pokrivenost puteva razmatra se i u odnosu na pokrivenost linija i pokrivenost iskaza.
+
+
+
+
+Primjer – Imperial Taxi Servis (ITS)
+ITS uslužuje  ‘one-time’ putnike i regularne klijente (taksi kartica). ITS  cijenu vožnje za ‘one-time’ putnike računa:
+(1) Početna cijena: 2 KM. Ova cijena uključuje razdaljinu do 1000 m, i jedno usputno čekanje do 3 minute. 
+(2) Za svakih dodatnih 250 m plaća se: 25 feninga.
+(3) Za svake dvije dodatne minute stajanja ili čekanja: 20 feninga.
+(4) Jedan komad prtljaga: bez naplate; svaki dodatni komad: 1 KM.
+(5) Noćni dodatak: 25% za prevoz između 21:00 i 06:00.
+Regularni klijenti imaju 10% popusta i ne naplaćuje im se  noćni dodatak.
+public class TaxiServis
+    {
+        public static double IzračunajCijenu(int razdaljina, int cekanje, int prtljag, DateTime vrijeme, bool regularni)
+        {
+            // osnovna cijena
+            double cijena = 2;
+ 
+            // doplata za razdaljine veće od 1000 m
+            if (razdaljina > 1000)
+                cijena += (razdaljina - 1000) / 250 * 0.25;
+            
+            // doplata za vrijeme čekanja veće od 3 minute
+            if (cekanje > 3)
+                cijena += (cekanje - 3) / 2 * 0.2;
+            
+            // doplata za više od jednog komada prtljaga
+            if (prtljag > 1)
+                cijena += (prtljag - 1) * 1;
+ 
+            // provjera da li je klijent regularni
+            if (!regularni)
+            {
+                // poskupljenje od 25% za noćnu vožnju
+                if (vrijeme.Hour >= 21 || vrijeme.Hour < 6)
+                    cijena *= 1.25;
+            }
+            // popust za regularne klijente
+            else
+                cijena *= 0.9;
+ 
+            // vraćanje konačne cijene
+            return cijena;
+        }
+    }
+Prikaz osnovnih programskih struktura
+Za određivanje broja puteva od pomoći su dijagram toka (flow chart) i graf programskog toka (flow graph). 
+Primjer – Imperial Taxi Servis (ITS) dijagram toka
+ITS uslužuje  ‘one-time’ putnike i regularne klijente (taksi kartica). ITS  cijenu vožnje za ‘one-time’ putnike računa:
+(1) Početna cijena: 2 KM. Ova cijena uključuje razdaljinu do 1000 m, i jedno usputno čekanje do 3 minute. 
+(2) Za svakih dodatnih 250 m plaća se: 25 feninga.
+(3) Za svake dvije dodatne minute stajanja ili čekanja: 20 feninga.
+(4) Jedan komad prtljaga: bez naplate; svaki dodatni komad: 1 KM.
+(5) Noćni dodatak: 25% za prevoz između 21:00 i 06:00.
+Regularni klijenti imaju 10% popusta i ne naplaćuje im se  noćni dodatak.
+Dijagram toka i graf programskog toka  (5 odluka) 
+
+Puni obuhvat puteva
+Na grafu programskog toka uočavaju se 24 različita puta, pa je za postizanje punog obuhvata puteva potrebno pripremiti najmanje po jedan testni slučaj za svaki od njih.
+Puni obuhvat puteva
+Pokrivenost puteva obuhvata kompletne putanje od ulaza do izlaza programa, dok pokrivenost grana obuhvata pojedinačne grane kroz koje se prošlo tokom testiranja.
+Pokrivenost linija
+Sa grafa programskog toka može se utvrditi da se potpuna pokrivenost linija može  postići  ispitivanjem minimalnog broja puteva – ukupno 3, kako je prikazano u  tabeli.  
+
+
+
+Pokrivenost linija (line coverage) zahtjeva mnogo manje testova, ali više puteva ostaje ne testirano. 
+Omjer testnih slučajeva koji se zahtijevaju za test sistema sa punim obuhvatom linija (3 testa) nasuprot punog obuhvata puteva (24 testa) je 1:8. 
+KREĆEMO U POTRAGU ZA NEZAVISNIM PUTEVIMA!
+
+
+
+Tabela: Minimalni broj puteva/potpuna pokrivenost linija
+Nezavisni putevi
+Primjenom već poznate McCabeove ciklomatske kompleksnosti  V(G)  određujemo broj nezavisnih puteva za posmatrani graf:
+
+        R = 6, E = 21, N = 17,  P = 5 
+1) V(G) = R = 6        
+2) V(G) = E – N + 2 = 21 – 17 + 2 = 6
+3) V(G) = P + 1 = 5 + 1 = 6
+
+Maksimalan broj nezavisnih puteva iznosi 6.
+Pronalaženjem baznog skupa od  6 nezavisnih puteva i kreiranjem testova za njih garantujemo da se svaki iskaz i svaka grana izvršeni barem jednom – bez potrebe za testiranjem  24 moguća puta.
+
+
+
+
+Primjer baznog skupa nezavisnih puteva
+
+Izabrani bazni skup od šest nezavisnih puteva:
+PRIMJER TESTNOG  SCENARIJA za put 1
+1: 2 KM – polazna cijena
+ 2: 1250 m – udaljenost
+3: Udaljenost veća od 1000 m (preračunati cijenu – dodaje se 25 feninga)
+ 5: 5 min – vrijeme čekanja
+6: Vrijeme čekanja veće od 3 min (preračunati cijenu – dodaje se 20 feninga)
+8: 3 – broj komada prtljaga
+9: Prtljag više od 1 komada (preračunati cijenu – dodaje se 2 KM)
+ 11: Regularni klijent – DA (jeste)
+12: Regularni klijent (preračunati cijenu – obračunati popust)
+17: Štampanje računa
+Izvršava se program i poredi se da li je očekivana cijena (na osnovu specifikacije) jednaka cijeni koju je izračunao program
+Prednosti i nedostaci white box testiranja 
+Prednosti:
+Direktna provjera koda liniju po liniju omogućava utvrđivanje korektnosti softvera. 
+Uključuje detaljne provjere da li su algoritmi ispravno dizajnirani i implementirani.
+ Omogućava praćenje linijskog obuhvata koda i identifikaciju linija koje još nisu testirane, pa tester može kreirati dodatne testne slučajeve da ih pokrije.
+ Provjerava kvalitet kodiranja i usklađenost sa standardima programiranja.
+
+Nedostaci:
+Zahtijeva mnogo više resursa nego black-box testiranje istog softverskog paketa.
+Ne omogućava testiranje performansi softvera (vrijeme odziva, pouzdanost, opterećenje) niti drugih aspekata poput operativnih, revizijskih i tranzicijskih faktora.
+Karakteristike white-box testiranja ograničavaju njegovo korištenje na softverske module veoma velikog rizika.

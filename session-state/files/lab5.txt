@@ -1,0 +1,33 @@
+
+--- Stranica 1 ---
+4. 12. 2026.  Laboratorijska vježba 5  Verifikacija i validacija softvera
+
+--- Stranica 2 ---
+White box testiranje  2  4. 12. 2026.  -   Testiranje zasnovano na poznavanju strukture i implementacije koda -   Fokus je na provjeri logike, uslova, petlji i puteva izvršavanja programa -   Tester ima uvid u izvorni kod aplikacije -   Cilj je provjeriti da li se sve važne naredbe i grane koda pravilno izvršavaju -   Koriste se tehnike poput obuhvata linija, puteva, petlji, uslova… -   Najčešće se primjenjuje tokom unit i integracijskog testiranja
+
+--- Stranica 3 ---
+1.   Zadatak  3  4. 12. 2026.  -   Izvršiti white box ¹   testiranje nad metodama klasa RepaymentService i LoanService:  a) Napisati testove koji imaju potpuni obuhvat iskaza/linija (statement/line coverage) b) Korištenjem kontrolnog grafa i McCabe metrike iz prošle laboratorijske vježbe, napisati testne slučajeve koji će napraviti potpuni obuhvat puteva (path coverage).  ¹   - predavanje 7
+
+--- Stranica 4 ---
+-   a) Napisati testove koji imaju potpuni obuhvat iskaza/linija (statement/line coverage)  -   Cilj pokriti/obuhvatiti sve linije (to uključuje i sve puteve i odluke/grananja) -   Obratiti pažnju na   dead code   - nedostižan kod  1.   Zadatak  4  4. 12. 2026.
+
+--- Stranica 5 ---
+1.   Zadatak  5  4. 12. 2026.  -   b) Korištenjem kontrolnog grafa i McCabe metrike iz prošle laboratorijske vježbe, napisati testne slučajeve koji će napraviti potpuni obuhvat puteva (path coverage).  -   rješenje za getPrice metodu i graf -   pretpostavke za testove: -   supportedStations = [Sarajevo, Konjic, Mostar] -   pricePerStationKM = 2.0 -   Tuzla nije na listi podržanih stanica
+
+--- Stranica 6 ---
+1.   Zadatak - getPrice metoda  6  4. 12. 2026.  Test   startingStation   destinationStation   Put kroz graf   Očekivani rezultat  T1   null   Mostar   prvi   if   = da  ArgumentExceptio n("Value   of   the station cannot be   null.")  T2   Sarajevo   null   prvi   if   = ne, drugi   if  = da  isti izuzetak kao T1 T3   Tuzla   Mostar  oba null-uslova ne,  IndexOf(start)   < 0   = da, unutrašnji   if  za start = da  ArgumentExceptio n("Starting station   Tuzla not   supported.")
+
+--- Stranica 7 ---
+Test   startingStation   destinationStation   Put kroz graf   Očekivani rezultat  T4   Sarajevo   Tuzla  IndexOf(start)   < 0   = ne,  IndexOf(dest) < 0   = da, unutrašnji   if  za start = ne, za dest = da  ArgumentExceptio n("Destination station   Tuzla not   supported.")  T5   Konjic   Konjic  vanjski   if   = ne,  IndexOf(start) == IndexOf(dest)  = da, oba   >= 0   = da  ArgumentExceptio n("Starting   and destination stations are   the same.")  T6   Sarajevo   Mostar   sve odluke = ne (bazni put)   |0 − 2| * 2.0 = 4.0  1.   Zadatak - getPrice metoda  7  4. 12. 2026.
+
+--- Stranica 8 ---
+-   Izvršiti refaktoring ²   koda projekta korištenog za vježbe.  a) Koristiti checklist-e za refaktoring b) Računati metrike nad svakom novom verzijom koda.  ²   - predavanje 6  8  2. Zadatak   4. 12. 2026.
+
+--- Stranica 9 ---
+9  2. Zadatak - refaktoring checklista - primjer   4. 12. 2026.
+
+--- Stranica 10 ---
+10  2. Zadatak   4. 12. 2026.  -   b) Računati metrike nad svakom novom verzijom koda.  -   Metrike korištene na prošloj vježbi ( kompleksnost koda, zauzeće memorije, vrijeme izvršavanja) -   Cilj je nakon svake izvršene izmjene dobiti što bolje performanse, odnosno vrijednosti metrika
+
+--- Stranica 11 ---
+4. 12. 2026.  Pitanja?
