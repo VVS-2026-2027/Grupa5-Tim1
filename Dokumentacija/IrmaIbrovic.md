@@ -75,7 +75,7 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `[740e5d7]`
+ **Git commit hash sa implementiranim testovima:** `[unijeti hash]`
 
 ### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
@@ -113,14 +113,14 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 ## 3. Code Tuning (Optimizacija performansi)
 
- **Alat korišten za mjerenje:** `[BenchmarkDotNet]`
+ **Alat korišten za mjerenje:** `[npr. BenchmarkDotNet / Stopwatch (navesti broj iteracija)]`
 
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** | `[hash]` | Početna verzija metode `Preporuka` bez tuning izmjena | `[127.8 μs]` | `[41.04 KB]` | `[15]` | `[43]` |
+| **0. Baseline (prije tuninga)** | `[hash]` | Početno stanje metode | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 | **1. [Naziv tehnike 1]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 | **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 | **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
