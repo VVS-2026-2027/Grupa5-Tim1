@@ -5,9 +5,6 @@
 * **Tim / Grupa:** [Grupa5/Tim1]
 * **Analizirana metoda:** `AnketaController.Preporuka()` 
 
-
-> **Napomena za studente:** Popunjavajte isključivo polja označena u uglastim zagradama `[...]`. Držite se ograničenja broja rečenica - duži generički tekstovi se neće čitati niti bodovati. Svi dokazi (slike, logovi) moraju biti commitovani u repozitorij u folderu `/dodatak_izvjestaju/ime_studenta`.
-
 ---
 
 ## 0. Proširenje metode
@@ -75,7 +72,7 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `[unijeti hash]`
+ **Git commit hash sa implementiranim testovima:** `[740e5d7]`
 
 ### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
@@ -133,7 +130,7 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 ## 4. Refaktoring
 
- **Finalni Git commit hash (nakon refaktoringa):** `[unijeti hash]` 
+ **Finalni Git commit hash (nakon refaktoringa):** `[ff8b6de]` 
 
 ### 4.1. Pregled refaktoring koraka po checklisti
 
