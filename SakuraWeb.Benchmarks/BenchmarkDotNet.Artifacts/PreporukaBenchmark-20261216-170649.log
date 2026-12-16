@@ -1,0 +1,201 @@
+// Validating benchmarks:
+// ***** BenchmarkRunner: Start   *****
+// ***** Found 1 benchmark(s) in total *****
+// ***** Building 1 exe(s) in Parallel: Start   *****
+// start dotnet  restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="C:\Users\X1 Carbon\Desktop\Grupa5-Tim1\SakuraWeb.Benchmarks\bin\Release\net10.0.0\SakuraWeb.Benchmarks-DefaultJob-1/" /p:OutDir="C:\Users\X1 Carbon\Desktop\Grupa5-Tim1\SakuraWeb.Benchmarks\bin\Release\net10.0.0\SakuraWeb.Benchmarks-DefaultJob-1\bin\Release\net10.0/" /p:OutputPath="C:\Users\X1 Carbon\Desktop\Grupa5-Tim1\SakuraWeb.Benchmarks\bin\Release\net10.0.0\SakuraWeb.Benchmarks-DefaultJob-1\bin\Release\net10.0/" /p:PublishDir="C:\Users\X1 Carbon\Desktop\Grupa5-Tim1\SakuraWeb.Benchmarks\bin\Release\net10.0.0\SakuraWeb.Benchmarks-DefaultJob-1\publish/" in C:\Users\X1 Carbon\Desktop\Grupa5-Tim1\SakuraWeb.Benchmarks\bin\Release\net10.0.0\SakuraWeb.Benchmarks-DefaultJob-1
+// command took 3.26 sec and exited with 0
+// start dotnet  build -c Release --no-restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="C:\Users\X1 Carbon\Desktop\Grupa5-Tim1\SakuraWeb.Benchmarks\bin\Release\net10.0.0\SakuraWeb.Benchmarks-DefaultJob-1/" /p:OutDir="C:\Users\X1 Carbon\Desktop\Grupa5-Tim1\SakuraWeb.Benchmarks\bin\Release\net10.0.0\SakuraWeb.Benchmarks-DefaultJob-1\bin\Release\net10.0/" /p:OutputPath="C:\Users\X1 Carbon\Desktop\Grupa5-Tim1\SakuraWeb.Benchmarks\bin\Release\net10.0.0\SakuraWeb.Benchmarks-DefaultJob-1\bin\Release\net10.0/" /p:PublishDir="C:\Users\X1 Carbon\Desktop\Grupa5-Tim1\SakuraWeb.Benchmarks\bin\Release\net10.0.0\SakuraWeb.Benchmarks-DefaultJob-1\publish/" --output "C:\Users\X1 Carbon\Desktop\Grupa5-Tim1\SakuraWeb.Benchmarks\bin\Release\net10.0.0\SakuraWeb.Benchmarks-DefaultJob-1\bin\Release\net10.0/" in C:\Users\X1 Carbon\Desktop\Grupa5-Tim1\SakuraWeb.Benchmarks\bin\Release\net10.0.0\SakuraWeb.Benchmarks-DefaultJob-1
+// command took 21.12 sec and exited with 0
+// ***** Done, took 00:00:24 (24.57 sec)   *****
+// Found 1 benchmarks:
+//   PreporukaBenchmark.PreporukaBaseline: DefaultJob
+
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: PreporukaBenchmark.PreporukaBaseline: DefaultJob
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet SakuraWeb.Benchmarks-DefaultJob-1.dll --anonymousPipes 1704 1764 --benchmarkName PreporukaBenchmark.PreporukaBaseline --job Default --benchmarkId 0 in C:\Users\X1 Carbon\Desktop\Grupa5-Tim1\SakuraWeb.Benchmarks\bin\Release\net10.0.0\SakuraWeb.Benchmarks-DefaultJob-1\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+// GC=Non-concurrent Workstation
+// HardwareIntrinsics=AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: DefaultJob
+
+OverheadJitting  1: 1 op, 341300.00 ns, 341.3000 us/op
+WorkloadJitting  1: 1 op, 265104500.00 ns, 265.1045 ms/op
+
+WorkloadPilot    1: 2 op, 26030100.00 ns, 13.0151 ms/op
+WorkloadPilot    2: 3 op, 1488200.00 ns, 496.0667 us/op
+WorkloadPilot    3: 4 op, 1886800.00 ns, 471.7000 us/op
+WorkloadPilot    4: 5 op, 2198200.00 ns, 439.6400 us/op
+WorkloadPilot    5: 6 op, 2863400.00 ns, 477.2333 us/op
+WorkloadPilot    6: 7 op, 2982600.00 ns, 426.0857 us/op
+WorkloadPilot    7: 8 op, 3211800.00 ns, 401.4750 us/op
+WorkloadPilot    8: 9 op, 3600300.00 ns, 400.0333 us/op
+WorkloadPilot    9: 10 op, 4069000.00 ns, 406.9000 us/op
+WorkloadPilot   10: 11 op, 5151000.00 ns, 468.2727 us/op
+WorkloadPilot   11: 12 op, 7194800.00 ns, 599.5667 us/op
+WorkloadPilot   12: 13 op, 7479800.00 ns, 575.3692 us/op
+WorkloadPilot   13: 14 op, 8493100.00 ns, 606.6500 us/op
+WorkloadPilot   14: 15 op, 8214500.00 ns, 547.6333 us/op
+WorkloadPilot   15: 16 op, 9071500.00 ns, 566.9688 us/op
+WorkloadPilot   16: 32 op, 17718800.00 ns, 553.7125 us/op
+WorkloadPilot   17: 64 op, 34534400.00 ns, 539.6000 us/op
+WorkloadPilot   18: 128 op, 71704700.00 ns, 560.1930 us/op
+WorkloadPilot   19: 256 op, 130170400.00 ns, 508.4781 us/op
+WorkloadPilot   20: 512 op, 217840200.00 ns, 425.4691 us/op
+WorkloadPilot   21: 1024 op, 461461700.00 ns, 450.6462 us/op
+WorkloadPilot   22: 2048 op, 889904900.00 ns, 434.5239 us/op
+
+WorkloadWarmup   1: 2048 op, 520941200.00 ns, 254.3658 us/op
+WorkloadWarmup   2: 2048 op, 401847600.00 ns, 196.2146 us/op
+WorkloadWarmup   3: 2048 op, 334854500.00 ns, 163.5032 us/op
+WorkloadWarmup   4: 2048 op, 288682800.00 ns, 140.9584 us/op
+WorkloadWarmup   5: 2048 op, 265662500.00 ns, 129.7180 us/op
+WorkloadWarmup   6: 2048 op, 248789700.00 ns, 121.4793 us/op
+WorkloadWarmup   7: 2048 op, 228137200.00 ns, 111.3951 us/op
+WorkloadWarmup   8: 2048 op, 226704000.00 ns, 110.6953 us/op
+WorkloadWarmup   9: 2048 op, 212115300.00 ns, 103.5719 us/op
+WorkloadWarmup  10: 2048 op, 214120300.00 ns, 104.5509 us/op
+WorkloadWarmup  11: 2048 op, 242559900.00 ns, 118.4375 us/op
+WorkloadWarmup  12: 2048 op, 249159100.00 ns, 121.6597 us/op
+WorkloadWarmup  13: 2048 op, 237611300.00 ns, 116.0211 us/op
+WorkloadWarmup  14: 2048 op, 224522700.00 ns, 109.6302 us/op
+WorkloadWarmup  15: 2048 op, 214372700.00 ns, 104.6742 us/op
+WorkloadWarmup  16: 2048 op, 210619200.00 ns, 102.8414 us/op
+WorkloadWarmup  17: 2048 op, 204595100.00 ns, 99.9000 us/op
+WorkloadWarmup  18: 2048 op, 208232700.00 ns, 101.6761 us/op
+WorkloadWarmup  19: 2048 op, 205513400.00 ns, 100.3483 us/op
+
+// BeforeActualRun
+WorkloadActual   1: 2048 op, 220257900.00 ns, 107.5478 us/op
+WorkloadActual   2: 2048 op, 229417000.00 ns, 112.0200 us/op
+WorkloadActual   3: 2048 op, 241854100.00 ns, 118.0928 us/op
+WorkloadActual   4: 2048 op, 255316500.00 ns, 124.6663 us/op
+WorkloadActual   5: 2048 op, 238555500.00 ns, 116.4822 us/op
+WorkloadActual   6: 2048 op, 225049800.00 ns, 109.8876 us/op
+WorkloadActual   7: 2048 op, 217583600.00 ns, 106.2420 us/op
+WorkloadActual   8: 2048 op, 211733700.00 ns, 103.3856 us/op
+WorkloadActual   9: 2048 op, 211095700.00 ns, 103.0741 us/op
+WorkloadActual  10: 2048 op, 204747200.00 ns, 99.9742 us/op
+WorkloadActual  11: 2048 op, 206527100.00 ns, 100.8433 us/op
+WorkloadActual  12: 2048 op, 204564000.00 ns, 99.8848 us/op
+WorkloadActual  13: 2048 op, 205293100.00 ns, 100.2408 us/op
+WorkloadActual  14: 2048 op, 205725200.00 ns, 100.4518 us/op
+WorkloadActual  15: 2048 op, 210441300.00 ns, 102.7545 us/op
+WorkloadActual  16: 2048 op, 207190800.00 ns, 101.1674 us/op
+WorkloadActual  17: 2048 op, 204469300.00 ns, 99.8385 us/op
+WorkloadActual  18: 2048 op, 204106800.00 ns, 99.6615 us/op
+WorkloadActual  19: 2048 op, 204121300.00 ns, 99.6686 us/op
+WorkloadActual  20: 2048 op, 205328300.00 ns, 100.2580 us/op
+WorkloadActual  21: 2048 op, 205533700.00 ns, 100.3583 us/op
+WorkloadActual  22: 2048 op, 204950200.00 ns, 100.0733 us/op
+WorkloadActual  23: 2048 op, 204536000.00 ns, 99.8711 us/op
+WorkloadActual  24: 2048 op, 210406200.00 ns, 102.7374 us/op
+WorkloadActual  25: 2048 op, 207456400.00 ns, 101.2971 us/op
+WorkloadActual  26: 2048 op, 200706600.00 ns, 98.0013 us/op
+WorkloadActual  27: 2048 op, 206388100.00 ns, 100.7754 us/op
+WorkloadActual  28: 2048 op, 204788800.00 ns, 99.9945 us/op
+WorkloadActual  29: 2048 op, 205215800.00 ns, 100.2030 us/op
+
+// AfterActualRun
+WorkloadResult   1: 2048 op, 220257900.00 ns, 107.5478 us/op
+WorkloadResult   2: 2048 op, 217583600.00 ns, 106.2420 us/op
+WorkloadResult   3: 2048 op, 211733700.00 ns, 103.3856 us/op
+WorkloadResult   4: 2048 op, 211095700.00 ns, 103.0741 us/op
+WorkloadResult   5: 2048 op, 204747200.00 ns, 99.9742 us/op
+WorkloadResult   6: 2048 op, 206527100.00 ns, 100.8433 us/op
+WorkloadResult   7: 2048 op, 204564000.00 ns, 99.8848 us/op
+WorkloadResult   8: 2048 op, 205293100.00 ns, 100.2408 us/op
+WorkloadResult   9: 2048 op, 205725200.00 ns, 100.4518 us/op
+WorkloadResult  10: 2048 op, 210441300.00 ns, 102.7545 us/op
+WorkloadResult  11: 2048 op, 207190800.00 ns, 101.1674 us/op
+WorkloadResult  12: 2048 op, 204469300.00 ns, 99.8385 us/op
+WorkloadResult  13: 2048 op, 204106800.00 ns, 99.6615 us/op
+WorkloadResult  14: 2048 op, 204121300.00 ns, 99.6686 us/op
+WorkloadResult  15: 2048 op, 205328300.00 ns, 100.2580 us/op
+WorkloadResult  16: 2048 op, 205533700.00 ns, 100.3583 us/op
+WorkloadResult  17: 2048 op, 204950200.00 ns, 100.0733 us/op
+WorkloadResult  18: 2048 op, 204536000.00 ns, 99.8711 us/op
+WorkloadResult  19: 2048 op, 210406200.00 ns, 102.7374 us/op
+WorkloadResult  20: 2048 op, 207456400.00 ns, 101.2971 us/op
+WorkloadResult  21: 2048 op, 200706600.00 ns, 98.0013 us/op
+WorkloadResult  22: 2048 op, 206388100.00 ns, 100.7754 us/op
+WorkloadResult  23: 2048 op, 204788800.00 ns, 99.9945 us/op
+WorkloadResult  24: 2048 op, 205215800.00 ns, 100.2030 us/op
+// GC:  20 0 0 85987928 2048
+// Threading:  0 0 2048
+
+// AfterAll
+// Benchmark Process 18660 has exited with code 0.
+
+Mean = 101.179 μs, StdErr = 0.442 μs (0.44%), N = 24, StdDev = 2.164 μs
+Min = 98.001 μs, Q1 = 99.952 μs, Median = 100.308 μs, Q3 = 101.657 μs, Max = 107.548 μs
+IQR = 1.705 μs, LowerFence = 97.394 μs, UpperFence = 104.215 μs
+ConfidenceInterval = [99.515 μs; 102.843 μs] (CI 99.9%), Margin = 1.664 μs (1.64% of Mean)
+Skewness = 1.48, Kurtosis = 4.72, MValue = 2
+
+// ** Remained 0 (0.0%) benchmark(s) to run. Estimated finish 2026-12-16 17:07 (0h 0m from now) **
+Successfully reverted power plan (GUID: 381b4222-f694-41f0-9685-ff5bb260df2e FriendlyName: Balanced)
+// ***** BenchmarkRunner: Finish  *****
+
+// * Export *
+  BenchmarkDotNet.Artifacts\results\PreporukaBenchmark-report.csv
+  BenchmarkDotNet.Artifacts\results\PreporukaBenchmark-report-github.md
+  BenchmarkDotNet.Artifacts\results\PreporukaBenchmark-report.html
+
+// * Detailed results *
+PreporukaBenchmark.PreporukaBaseline: DefaultJob
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3; GC = Non-concurrent Workstation
+Mean = 101.179 μs, StdErr = 0.442 μs (0.44%), N = 24, StdDev = 2.164 μs
+Min = 98.001 μs, Q1 = 99.952 μs, Median = 100.308 μs, Q3 = 101.657 μs, Max = 107.548 μs
+IQR = 1.705 μs, LowerFence = 97.394 μs, UpperFence = 104.215 μs
+ConfidenceInterval = [99.515 μs; 102.843 μs] (CI 99.9%), Margin = 1.664 μs (1.64% of Mean)
+Skewness = 1.48, Kurtosis = 4.72, MValue = 2
+-------------------- Histogram --------------------
+[ 97.017 μs ;  99.475 μs) | @
+[ 99.475 μs ; 102.031 μs) | @@@@@@@@@@@@@@@@@
+[102.031 μs ; 107.964 μs) | @@@@@@
+---------------------------------------------------
+
+// * Summary *
+
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.22631.6199/23H2/2023Update/SunValley3)
+Intel Core i7-8665U CPU 1.90GHz (Max: 2.11GHz) (Coffee Lake), 1 CPU, 8 logical and 4 physical cores
+.NET SDK 11.0.101
+  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+  DefaultJob : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+
+
+| Method            | Mean     | Error   | StdDev  | Ratio | RatioSD | Gen0   | Allocated | Alloc Ratio |
+|------------------ |---------:|--------:|--------:|------:|--------:|-------:|----------:|------------:|
+| PreporukaBaseline | 101.2 μs | 1.66 μs | 2.16 μs |  1.00 |    0.03 | 9.7656 |     41 KB |        1.00 |
+
+// * Hints *
+Outliers
+  PreporukaBenchmark.PreporukaBaseline: Default -> 5 outliers were removed (109.89 μs..124.67 μs)
+
+// * Legends *
+  Mean        : Arithmetic mean of all measurements
+  Error       : Half of 99.9% confidence interval
+  StdDev      : Standard deviation of all measurements
+  Ratio       : Mean of the ratio distribution ([Current]/[Baseline])
+  RatioSD     : Standard deviation of the ratio distribution ([Current]/[Baseline])
+  Gen0        : GC Generation 0 collects per 1000 operations
+  Allocated   : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  Alloc Ratio : Allocated memory ratio distribution ([Current]/[Baseline])
+  1 μs        : 1 Microsecond (0.000001 sec)
+
+// * Diagnostic Output - MemoryDiagnoser *
+
+
+// ***** BenchmarkRunner: End *****
+Run time: 00:00:16 (16.16 sec), executed benchmarks: 1
+
+Global total time: 00:00:42 (42.65 sec), executed benchmarks: 1
+// * Artifacts cleanup *
+Artifacts cleanup is finished
