@@ -122,7 +122,7 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
 | **0. Baseline (prije tuninga)** | `[hash]` | Početno stanje metode | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 | **1. [Naziv tehnike 1]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **2. Switch / izbjegavanje nepotrebnog računanja** | `[hash]` | `[Preporuka2 koristi switch po kategoriji i računa razliku bodova samo za podržane kategorije.]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 | **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)

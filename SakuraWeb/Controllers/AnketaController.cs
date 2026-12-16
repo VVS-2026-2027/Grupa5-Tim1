@@ -326,5 +326,91 @@ namespace SakuraWeb.Controllers
 
             return Json(preporuke);
         }
+
+        [NonAction]
+        public async Task<IActionResult> Preporuka2(List<int> odgovorIds)
+        {
+            if (odgovorIds is null)
+            {
+                return BadRequest("Odabrani odgovori nisu ispravni.");
+            }
+
+            for (var i = 0; i < odgovorIds.Count; i++)
+            {
+                if (odgovorIds[i] <= 0)
+                {
+                    return BadRequest("Odabrani odgovori nisu ispravni.");
+                }
+            }
+
+            var odgovori = await _context.odgovori
+                .Where(odgovor => odgovorIds.Contains(odgovor.id))
+                .AsNoTracking()
+                .ToListAsync();
+
+            long ukupnoBodova = 0;
+            foreach (var odgovor in odgovori)
+            {
+                ukupnoBodova += odgovor.poeni;
+            }
+
+            var proizvodi = await _context.proizvodi
+                .AsNoTracking()
+                .ToListAsync();
+            Proizvod? sampon = null;
+            Proizvod? regenerator = null;
+            Proizvod? maskaUlje = null;
+
+            var najmanjaRazlikaSampon = long.MaxValue;
+            var najmanjaRazlikaRegenerator = long.MaxValue;
+            var najmanjaRazlikaMaskaUlje = long.MaxValue;
+
+            foreach (var proizvod in proizvodi)
+            {
+                switch (proizvod.kategorija)
+                {
+                    case KategorijaProizvoda.Šampon:
+                    {
+                        var razlika = Math.Abs((long)proizvod.poeniPr - ukupnoBodova);
+                        if (razlika < najmanjaRazlikaSampon)
+                        {
+                            sampon = proizvod;
+                            najmanjaRazlikaSampon = razlika;
+                        }
+                        break;
+                    }
+                    case KategorijaProizvoda.Regenerator:
+                    {
+                        var razlika = Math.Abs((long)proizvod.poeniPr - ukupnoBodova);
+                        if (razlika < najmanjaRazlikaRegenerator)
+                        {
+                            regenerator = proizvod;
+                            najmanjaRazlikaRegenerator = razlika;
+                        }
+                        break;
+                    }
+                    case KategorijaProizvoda.Maska:
+                    case KategorijaProizvoda.Ulje:
+                    {
+                        var razlika = Math.Abs((long)proizvod.poeniPr - ukupnoBodova);
+                        if (razlika < najmanjaRazlikaMaskaUlje)
+                        {
+                            maskaUlje = proizvod;
+                            najmanjaRazlikaMaskaUlje = razlika;
+                        }
+                        break;
+                    }
+                }
+            }
+
+            var preporuke = new List<object?>
+            {
+                sampon == null ? null : new { id = sampon.id, naziv = sampon.naziv, slika = sampon.slikaPutanja },
+                regenerator == null ? null : new { id = regenerator.id, naziv = regenerator.naziv, slika = regenerator.slikaPutanja },
+                maskaUlje == null ? null : new { id = maskaUlje.id, naziv = maskaUlje.naziv, slika = maskaUlje.slikaPutanja }
+            }.Where(preporuka => preporuka != null);
+
+            return Json(preporuke);
+        }
     }
 }
