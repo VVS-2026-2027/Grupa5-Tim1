@@ -16,7 +16,7 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 ## 1. McCabe metrika i kontrolni graf 
 
-**Početni Git commit hash (baseline):** `[unijeti hash, npr. a1b2c3d]`
+**Početni Git commit hash (baseline):** `[4fa4340]`
 
 ### 1.1. Poređenje ručnog proračuna i IDE alata
 
@@ -29,14 +29,47 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 ### 1.2. Kontrolni graf i IDE Code Metrics
 * **Rukom nacrtan kontrolni graf (CFG):** 
+* 
   ![Kontrolni graf](irma_ibrovic/graf_slika.jpeg)
+
 * **Screenshot IDE Code Metrics alata:**
+* 
  ![Code metrics screenshot](irma_ibrovic/codemetrics.png)
+
 * **Raspisane putanje u kontrolom grafu:** 
-* P1 (ulaz odgovorIds je null – rani prekid): 1 -> 3 -> 30P2 (ulaz odgovorIds sadrži nevažeći ID $\le 0$): 1 -> 2 -> 3 -> 30P3 (validan ulaz, ali nema odgovora niti proizvoda u bazi – 0 iteracija obje petlje): 1 -> 2 -> 4 -> 5 -> 7 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30P4 (prolazak kroz petlju odgovora 5 -> 6 -> 5, nema proizvoda u bazi): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30P5 (pronađen jedan proizvod kategorije Šampon sa manjom razlikom bodova): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30P6 (drugi Šampon sa većom ili jednakom razlikom bodova – grana 11 -> 20): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 9 -> 10 -> 11 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30P7 (pronađen jedan proizvod kategorije Regenerator sa manjom razlikom bodova): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 21 -> 23 -> 24 -> 25 -> 26 -> 27 -> 29 -> 30P8 (drugi Regenerator sa većom ili jednakom razlikom bodova – grana 14 -> 20): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 9 -> 10 -> 13 -> 14 -> 20 -> 8 -> 21 -> 23 -> 24 -> 25 -> 26 -> 27 -> 29 -> 30P9 (pronađen proizvod kategorije Maska sa manjom razlikom bodova): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 28 -> 29 -> 30P10 (pronađen proizvod kategorije Ulje sa manjom razlikom bodova): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 17 -> 18 -> 19 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 28 -> 29 -> 30P11 (druga Maska ili Ulje sa većom ili jednakom razlikom bodova – grana 18 -> 20): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> 9 -> 10 -> 13 -> 16 -> 17 -> 18 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 28 -> 29 -> 30P12 (proizvod kategorije koja nije Šampon, Regenerator, Maska ni Ulje – grana 17 -> 20): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 17 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30P13 (pronađen samo Šampon, dok su regenerator i maskaUlje null): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30P14 (pronađen samo Regenerator, dok su sampon i maskaUlje null): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 21 -> 23 -> 24 -> 25 -> 26 -> 27 -> 29 -> 30P15 (pronađene sve tri preporuke: Šampon, Regenerator i Maska/Ulje): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27 -> 28 -> 29 -> 30
+* 
+* P1 (ulaz odgovorIds je null – rani prekid): 1 -> 3 -> 30
+* 
+* P2 (ulaz odgovorIds sadrži nevažeći ID $\le 0$): 1 -> 2 -> 3 -> 30
+* 
+* P3 (validan ulaz, ali nema odgovora niti proizvoda u bazi – 0 iteracija obje petlje): 1 -> 2 -> 4 -> 5 -> 7 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30
+* 
+* P4 (prolazak kroz petlju odgovora 5 -> 6 -> 5, nema proizvoda u bazi): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30
+* 
+* P5 (pronađen jedan proizvod kategorije Šampon sa manjom razlikom bodova): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30
+* 
+* P6 (drugi Šampon sa većom ili jednakom razlikom bodova – grana 11 -> 20): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 9 -> 10 -> 11 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30
+* 
+* P7 (pronađen jedan proizvod kategorije Regenerator sa manjom razlikom bodova): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 21 -> 23 -> 24 -> 25 -> 26 -> 27 -> 29 -> 30
+* 
+* P8 (drugi Regenerator sa većom ili jednakom razlikom bodova – grana 14 -> 20): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 9 -> 10 -> 13 -> 14 -> 20 -> 8 -> 21 -> 23 -> 24 -> 25 -> 26 -> 27 -> 29 -> 30
+* 
+* P9 (pronađen proizvod kategorije Maska sa manjom razlikom bodova): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 28 -> 29 -> 30
+* 
+* P10 (pronađen proizvod kategorije Ulje sa manjom razlikom bodova): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 17 -> 18 -> 19 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 28 -> 29 -> 30
+* 
+* P11 (druga Maska ili Ulje sa većom ili jednakom razlikom bodova – grana 18 -> 20): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> 9 -> 10 -> 13 -> 16 -> 17 -> 18 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 28 -> 29 -> 30
+* 
+* P12 (proizvod kategorije koja nije Šampon, Regenerator, Maska ni Ulje – grana 17 -> 20): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 16 -> 17 -> 20 -> 8 -> 21 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30
+* 
+* P13 (pronađen samo Šampon, dok su regenerator i maskaUlje null): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 26 -> 27 -> 29 -> 30
+* 
+* P14 (pronađen samo Regenerator, dok su sampon i maskaUlje null): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 21 -> 23 -> 24 -> 25 -> 26 -> 27 -> 29 -> 30
+* 
+* P15 (pronađene sve tri preporuke: Šampon, Regenerator i Maska/Ulje): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27 -> 28 -> 29 -> 30
 
 ### 1.3. Diskusija kvaliteta koda
- **Kratka analiza (maksimalno 3 rečenice):** `[Ovdje objasniti šta dobijene vrijednosti govore o održivosti i testabilnosti metode.]`
+ **Kratka analiza (maksimalno 3 rečenice):** `[Dobijena McCabe ciklomatska kompleksnost od $V(G) = 15$ spada u zonu povišene kompleksnosti (između 10 i 20), što ukazuje na potrebu za pojačanom kontrolom i podjelom metode radi lakšeg održavanja. Veliki broj ugniježdenih uslovnih grananja i ponavljajuće logike za odabir proizvoda po kategorijama otežava čitljivost i zahtijeva najmanje 15 nezavisnih testnih slučajeva za postizanje potpunog obuhvata grana. Refaktorisanjem metode (izdvajanjem validacije i pretrage najboljeg proizvoda po kategoriji u zasebne pomoćne metode) značajno bi se smanjila kompleksnost i povećala testabilnost koda.]`
 
 ---
 
