@@ -121,7 +121,7 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
 | **0. Baseline (prije tuninga)** | `[hash]` | Početna verzija metode `Preporuka` bez tuning izmjena | `[127.8 μs]` | `[41.04 KB]` | `[15]` | `[43]` |
-| **1. [Naziv tehnike 1]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **1. Uklanjanje LINQ Any i EF Core change tracking** | `[hash]` | `Zamijenjen je Any() uslov for petljom, a AsNoTracking() je dodan EF Core read-only upitima.` | `[84.13 μs]` | `[37.45 KB]` | `[15]` | `[43]` |
 | **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 | **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 

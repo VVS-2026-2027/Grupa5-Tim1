@@ -8,6 +8,7 @@ Intel Core i7-8665U CPU 1.90GHz (Max: 2.11GHz) (Coffee Lake), 1 CPU, 8 logical a
 
 
 ```
-| Method            | Mean     | Error   | StdDev  | Ratio | RatioSD | Gen0   | Allocated | Alloc Ratio |
-|------------------ |---------:|--------:|--------:|------:|--------:|-------:|----------:|------------:|
-| PreporukaBaseline | 127.8 μs | 2.53 μs | 3.46 μs |  1.00 |    0.04 | 9.7656 |  41.04 KB |        1.00 |
+| Method            | Mean     | Error    | StdDev   | Ratio | RatioSD | Gen0   | Allocated | Alloc Ratio |
+|------------------ |---------:|---------:|---------:|------:|--------:|-------:|----------:|------------:|
+| PreporukaBaseline | 99.87 μs | 1.914 μs | 1.880 μs |  1.00 |    0.03 | 9.7656 |     41 KB |        1.00 |
+| Preporuka1        | 84.13 μs | 1.379 μs | 1.933 μs |  0.84 |    0.02 | 8.7891 |  37.45 KB |        0.91 |
