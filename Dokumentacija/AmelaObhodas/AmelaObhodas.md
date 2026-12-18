@@ -2,7 +2,7 @@
 
 * **Ime i prezime studenta:** Amela Obhođaš
 * **Broj indeksa:** 19924
-* **Tim / Grupa:** Grupa 5-Tim 1
+* **Tim / Grupa:** Grupa 5/Tim 1
 * **Analizirana metoda:** `RezervacijaController.ZauzetiTermini(DateTime datum, string? frizerId = null)`
 
 > Svi dokazi (slike, logovi) commitovani su u repozitorij u folderu `/dodatak_izvjestaju/amela_obhodas`.
