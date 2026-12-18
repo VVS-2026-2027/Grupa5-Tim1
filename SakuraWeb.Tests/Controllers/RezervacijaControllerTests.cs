@@ -823,4 +823,56 @@ public class RezervacijaControllerTests
         Assert.Contains("11:00", slots);
         Assert.Contains("11:30", slots);
     }
+
+    [Fact]
+    public async Task ZauzetiTermini_MatchingFrizer_ReturnsReservationSlot()
+    {
+        await using var db = TestContext.Create();
+
+        var date =
+            new DateTime(2026, 11, 16);
+
+        var service =
+            new Usluga
+            {
+                id = 1,
+                naziv = "Šišanje",
+                opis = "Opis",
+                cijena = 10,
+                trajanje = 30
+            };
+
+        db.usluge.Add(service);
+
+        db.rezervacije.Add(
+            new Rezervacija
+            {
+                id = 1,
+                datumRezervacije = date,
+                vrijemeTermina =
+                    date.AddHours(10),
+                uslugaId = 1,
+                usluga = service,
+                frizerId = "frizer-1",
+                otkazana = false
+            });
+
+        await db.SaveChangesAsync();
+
+        var controller =
+            new RezervacijaController(
+                db,
+                Mock.Of<IEmailSender>());
+
+        var result =
+            await controller.ZauzetiTermini(
+                date,
+                "frizer-1");
+
+        var slots =
+            GetSlots(result);
+
+        Assert.Single(slots);
+        Assert.Contains("10:00", slots);
+    }
 }
