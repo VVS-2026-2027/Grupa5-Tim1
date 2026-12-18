@@ -68,7 +68,7 @@ Oznake odluka: **D1** `!r.otkazana`, **D2** `frizerId == null \|\| r.frizerId ==
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `3f3572e` (white-box testovi) i cc2c551 ( za dodatni test ) 
+ **Git commit hash sa implementiranim testovima:** `3f3572e` (white-box testovi) i cc2c551 (TC-11)
  
 Testovi: `SakuraWeb.Tests/Controllers/RezervacijaControllerTests.cs` (xUnit, EF Core InMemory, `Mock.Of<IEmailSender>()`). Prije svakog testa u komentaru je naznačena white-box metoda i specifičan slučaj.
 
@@ -170,9 +170,9 @@ Ostala opterećenja (Mean / Allocated):
 
 ## 4. Refaktoring
 
- **Finalni Git commit hash (nakon refaktoringa):** `8ff19a2`
+ **Finalni Git commit hash (nakon refaktoringa):** `d2da762`
 
-### 4.1. Pregled refaktoring koraka po checklisti
+### 4.1. Pregled refaktoring koraka po checklisti `8ff19a2`
 
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
