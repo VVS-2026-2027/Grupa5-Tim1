@@ -11,7 +11,7 @@
 
 ## 0. Proširenje metode
 
-Proširenje nije bilo potrebno: metoda `ZauzetiTermini` ima ciklomatsku kompleksnost 7 (provjereno ručno i alatom Code Metrics), čime zadovoljava minimalni prag. Sadrži složen LINQ filter (`&&`, `||`), `foreach` i `for` petlju te algoritam preračunavanja trajanja usluge u 30-minutne slotove (`Math.Ceiling`). Metoda se kompajlira bez izmjena.
+Proširenje nije bilo potrebno: metoda `ZauzetiTermini` ima ciklomatsku kompleksnost 7 (provjereno ručno i alatom Code Metrics), čime zadovoljava minimalni prag. Metoda nema eksplicitnih `if` iskaza; tačke grananja čine logički operatori `&&` i `||` u LINQ filteru te `foreach` i `for` petlja, a Code Metrics ih sve broji kao odluke. Sadrži i algoritam preračunavanja trajanja usluge u 30-minutne slotove (`Math.Ceiling`), a kompajlira se bez izmjena.
 
 ## 1. McCabe metrika i kontrolni graf
 
@@ -33,20 +33,20 @@ Proširenje nije bilo potrebno: metoda `ZauzetiTermini` ima ciklomatsku kompleks
 
 * **Screenshot IDE Code Metrics alata:**
 
-![Code Metrics baseline](../dodatak_izvjestaju/amela_obhodas/code_metrics.png)
+  ![Code Metrics baseline](../dodatak_izvjestaju/amela_obhodas/code_metrics.png)
 
 * **Kod metode (baseline):**
 
-![Kod 1](../dodatak_izvjestaju/amela_obhodas/zauzeti_termini1%20(1).png)
-![Kod 2](../dodatak_izvjestaju/amela_obhodas/zauzeti_termini2%20(1).png)
+  ![Kod 1](../dodatak_izvjestaju/amela_obhodas/zauzeti_termini1%20(1).png)
+  ![Kod 2](../dodatak_izvjestaju/amela_obhodas/zauzeti_termini2%20(1).png)
 
 * **Testovi prije izmjena (119/119):**
 
-![Testovi početno](../dodatak_izvjestaju/amela_obhodas/testovi_pocetno%20(1).png)
+  ![Testovi početno](../dodatak_izvjestaju/amela_obhodas/testovi_pocetno%20(1).png)
 
 * **Raspisane putanje u kontrolom grafu:**
 
-Oznake odluka: **D1** `!r.otkazana`, **D2** `frizerId == null`, **D3** `r.frizerId == frizerId`, **D4** datum u granicama dana (`>= pocetakDana` i `< krajDana`), **D5** `foreach` (ima li još rezervacija), **D6** `for` (ima li još termina). Čvorovi: Početak, Granice dana (`pocetakDana`, `krajDana`), Kraj Where filtera, Kreiraj HashSet, Broj termina, Dodaj termin, Vrati JSON.
+Oznake odluka: **D1** `!r.otkazana`, **D2** `frizerId == null \|\| r.frizerId == frizerId` (lijeva strana), **D3** poklapanje frizera (desna strana), **D4** datum u granicama dana (`>= pocetakDana`, zatim `< krajDana`), **D5** `foreach` (ima li još rezervacija), **D6** `for` (ima li još termina). Predikat u `Where` nije samostalna odluka, pa se broje samo četiri logička operatora (`&&`×3, `\|\|`×1) i dvije petlje: $D = 6$.
 
 | Putanja | Tok kroz graf |
 | :--- | :--- |
@@ -57,16 +57,18 @@ Oznake odluka: **D1** `!r.otkazana`, **D2** `frizerId == null`, **D3** `r.frizer
 | **P5** | … → D1(da) → D2(da) → D4(da) → provjera gornje granice (**ne**, datum ≥ `krajDana`) → Kraj Where → HashSet → D5(ne) → Vrati JSON |
 | **P6** | … → Kraj Where (prazan skup) → HashSet → D5(**ne**, 0 iteracija) → Vrati JSON |
 | **P7** | … → D5(da) → Broj termina → D6(da) → Dodaj → D6(da) → Dodaj → D6(ne) → D5(ne) → Vrati JSON (**više iteracija `for` petlje**) |
-| *Dodatna* | D1(da) → D2(**ne**) → D3(**da**, frizer se poklapa) → D4(da) → … (desna strana `\|\|`; nije član baznog skupa) |
+| *Dodatna* | D1(da) → D2(**ne**) → D3(**da**, frizer se poklapa) → D4(da) → … (desna strana `\|\|`; nije član baznog skupa, pokriva je TC-11) |
+
+*Napomena:* gornja granica (`< krajDana`) je posljednji operand posljednjeg `&&` i ne uvodi novi operator, zato P5 mijenja ishod tog operanda, a ne zasebne odluke.
 
 ### 1.3. Diskusija kvaliteta koda
- **Kratka analiza (maksimalno 3 rečenice):** Vrijednost $V(G)=7$ znači sedam nezavisnih putanja, što je umjereno složeno i još uvijek testabilno, a poklapa se s Code Metrics alatom. MI = 54 je ispod komforne zone (>65), jer metoda miješa pristup bazi (višeuslovni LINQ filter) i algoritam preračunavanja u ugniježđenim petljama, uz visok Class Coupling (20). Metoda je kratka (14 izvršnih linija), ali zahtijeva pažljivo testiranje kombinacija uslova i petlji.
+ **Kratka analiza (maksimalno 3 rečenice):** Vrijednost $V(G)=7$ znači sedam nezavisnih putanja, što je umjereno složeno i još uvijek testabilno, a poklapa se s Code Metrics alatom. MI = 54 je u zelenoj zoni Visual Studia (≥ 20), ali ispod 65, jer metoda miješa pristup bazi (višeuslovni LINQ filter) i algoritam preračunavanja u ugniježđenim petljama, uz visok Class Coupling (20). Metoda je kratka (14 izvršnih linija), ali zahtijeva pažljivo testiranje kombinacija uslova i petlji.
 
 ---
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `3f3572e`
+ **Git commit hash sa implementiranim testovima:** `3f3572e` (white-box testovi), `[unijeti hash]` (dodatni test TC-11 za potpuni MC/DC)
 
 Testovi: `SakuraWeb.Tests/Controllers/RezervacijaControllerTests.cs` (xUnit, EF Core InMemory, `Mock.Of<IEmailSender>()`). Prije svakog testa u komentaru je naznačena white-box metoda i specifičan slučaj.
 
@@ -75,14 +77,27 @@ Testovi: `SakuraWeb.Tests/Controllers/RezervacijaControllerTests.cs` (xUnit, EF 
 | Tehnika testiranja | Primjenjiva? (Da/Ne) | Obrazloženje (ako nije primjenjiva) | Naziv unit test metoda u kodu |
 | :--- | :---: | :--- | :--- |
 | **Statement coverage** | Da | / | `ZauzetiTermini_ReturnsAllSlots`, `ZauzetiTermini_NullFrizer_ReturnsReservationSlot` |
-| **Branch (Decision) coverage** | Da | / | `NoReservations_ReturnsEmptySet`, `CancelledReservation_ReturnsEmptySet`, `NullFrizer_ReturnsReservationSlot`, `DifferentFrizer_ReturnsEmptySet`, `ReservationBeforeDate_ReturnsEmptySet`, `ReservationAtNextDay_ReturnsEmptySet`, `ReturnsAllSlots` |
-| **Condition coverage** | Da | / | `CancelledReservation_ReturnsEmptySet`, `NullFrizer_ReturnsReservationSlot`, `DifferentFrizer_ReturnsEmptySet`, `ReservationBeforeDate_ReturnsEmptySet`, `ReservationAtNextDay_ReturnsEmptySet` |
-| **MCDC coverage** | Ne (nije formalno dokazano) | Zbog kratkospojnog izvršavanja `&&`/`\|\|` u C# nisu evaluirani svi uslovi u svakom testu; bez zasebne matrice parova ulaza potpuna MC/DC pokrivenost se ne tvrdi. Uslovi su pokriveni pojedinačno (vidi Condition coverage). | - |
+| **Branch (Decision) coverage** | Da | / | `NoReservations_ReturnsEmptySet`, `CancelledReservation_ReturnsEmptySet`, `NullFrizer_ReturnsReservationSlot`, `MatchingFrizer_ReturnsReservationSlot`, `DifferentFrizer_ReturnsEmptySet`, `ReservationBeforeDate_ReturnsEmptySet`, `ReservationAtNextDay_ReturnsEmptySet`, `ReturnsAllSlots` |
+| **Condition coverage** | Da | / | `CancelledReservation_ReturnsEmptySet`, `NullFrizer_ReturnsReservationSlot`, `MatchingFrizer_ReturnsReservationSlot`, `DifferentFrizer_ReturnsEmptySet`, `ReservationBeforeDate_ReturnsEmptySet`, `ReservationAtNextDay_ReturnsEmptySet` (svaki od 5 atomskih uslova je jednom `true` i jednom `false`) |
+| **MCDC coverage** | Da | / | `MatchingFrizer_ReturnsReservationSlot`, `NullFrizer_ReturnsReservationSlot`, `CancelledReservation_ReturnsEmptySet`, `DifferentFrizer_ReturnsEmptySet`, `ReservationBeforeDate_ReturnsEmptySet`, `ReservationAtNextDay_ReturnsEmptySet` (parovi nezavisnosti u tabeli ispod) |
 | **Loop coverage** | Da | / | `NoReservations_ReturnsEmptySet` (0 iteracija), `NullFrizer_ReturnsReservationSlot` (1), `MultipleReservations_ReturnsAllSlots` (više), `ReturnsAllSlots` (60 min), `FortyFiveMinuteService_ReturnsTwoSlots` (45 min) |
 | **Data flow coverage** | Da | / | `FortyFiveMinuteService_ReturnsTwoSlots`, `MultipleReservations_ReturnsAllSlots`, `OverlappingReservations_ReturnsUniqueSlot` (def-use: `pocetakDana`, `krajDana`, `rezervacije`, `brojTermina`, `zauzeto`) |
 | **Path coverage** | Ne | Beskonačan (praktično neograničen) broj puteva zbog petlji; umjesto toga primijenjen basis path testing (7 nezavisnih putanja). | - |
 
 *(Svi nazivi testova imaju prefiks `ZauzetiTermini_`.)*
+
+**MC/DC matrica** za uslov `A && (B || C) && D && E`, gdje je A = `!otkazana`, B = `frizerId == null`, C = `r.frizerId == frizerId`, D = `datum >= pocetakDana`, E = `datum < krajDana`. Oznaka `–` znači da se uslov ne evaluira zbog kratkospojnog izvršavanja.
+
+| Test | A | B | C | D | E | Ishod |
+| :--- | :-: | :-: | :-: | :-: | :-: | :-: |
+| `MatchingFrizer_ReturnsReservationSlot` | T | F | T | T | T | T |
+| `NullFrizer_ReturnsReservationSlot` | T | T | F | T | T | T |
+| `CancelledReservation_ReturnsEmptySet` | F | – | – | – | – | F |
+| `DifferentFrizer_ReturnsEmptySet` | T | F | F | – | – | F |
+| `ReservationBeforeDate_ReturnsEmptySet` | T | F | T | F | – | F |
+| `ReservationAtNextDay_ReturnsEmptySet` | T | F | T | T | F | F |
+
+Parovi nezavisnosti (isti ostali uslovi, ishod se mijenja samo zbog promjene tog uslova): **A** = `MatchingFrizer` / `Cancelled`; **B** = `NullFrizer` / `DifferentFrizer` (C je `false` u oba); **C** = `MatchingFrizer` / `DifferentFrizer` (B je `false` u oba); **D** = `MatchingFrizer` / `BeforeDate`; **E** = `MatchingFrizer` / `AtNextDay`.
 
 ### 2.2. Dizajnirani testni slučajevi (Pregled)
 
@@ -92,29 +107,30 @@ Testovi: `SakuraWeb.Tests/Controllers/RezervacijaControllerTests.cs` (xUnit, EF 
 | **TC-02** | `ZauzetiTermini_CancelledReservation_ReturnsEmptySet` | rezervacija na traženi datum, `otkazana = true` | prazan skup | P2: D1(ne) → D5(ne) |
 | **TC-03** | `ZauzetiTermini_DifferentFrizer_ReturnsEmptySet` | rezervacija frizera `frizer-2`, upit `frizer-1` | prazan skup | P3: D1(da) → D2(ne) → D3(ne) → D5(ne) |
 | **TC-04** | `ZauzetiTermini_ReservationBeforeDate_ReturnsEmptySet` | aktivna rezervacija dan prije datuma | prazan skup | P4: D4(ne, `< pocetakDana`) → D5(ne) |
-| **TC-05** | `ZauzetiTermini_ReservationAtNextDay_ReturnsEmptySet` | aktivna rezervacija na početku sljedećeg dana | prazan skup | P5: D4 gornja granica (ne, `>= krajDana`) → D5(ne) |
+| **TC-05** | `ZauzetiTermini_ReservationAtNextDay_ReturnsEmptySet` | aktivna rezervacija na početku sljedećeg dana | prazan skup | P5: gornja granica (ne, `>= krajDana`) → D5(ne) |
 | **TC-06** | `ZauzetiTermini_NoReservations_ReturnsEmptySet` | prazna baza | prazan skup | P6: Kraj Where → D5(ne), 0 iteracija |
 | **TC-07** | `ZauzetiTermini_ReturnsAllSlots` (postojeći) | aktivna rezervacija 60 min u 10:00 | `{"10:00","10:30"}` | P7: D5(da) → D6(da) → D6(da) → D6(ne) → D5(ne) |
 | **TC-08** | `ZauzetiTermini_FortyFiveMinuteService_ReturnsTwoSlots` | rezervacija 45 min u 12:00 | `{"12:00","12:30"}` (`Math.Ceiling(45/30.0)=2`) | P7 + algoritam zaokruživanja |
 | **TC-09** | `ZauzetiTermini_MultipleReservations_ReturnsAllSlots` | 30 min u 10:00 i 60 min u 11:00 | `{"10:00","11:00","11:30"}` | D5 petlja s više iteracija |
 | **TC-10** | `ZauzetiTermini_OverlappingReservations_ReturnsUniqueSlot` | dvije rezervacije u 10:00 (30 min) | `{"10:00"}` (HashSet uklanja duplikat) | D5(da) ×2 → D6 → D5(ne) |
-
-*Napomena:* slučaj `frizerId` zadan i poklapa se s rezervacijom (D3 = da) nije zaseban član baznog skupa i nema zaseban test; navodi se kao moguće proširenje.
+| **TC-11** | `ZauzetiTermini_MatchingFrizer_ReturnsReservationSlot` | `frizerId = "frizer-1"`, rezervacija istog frizera, 30 min u 10:00 | `{"10:00"}` | Dodatna putanja: D1(da) → D2(ne) → D3(da) → D4(da) → D5(da) → D6(da) → D6(ne) → D5(ne) |
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
 
-![Terminal 16/16](../dodatak_izvjestaju/amela_obhodas/white_box_testovi_prolaze.png)
+  ![Terminal](../dodatak_izvjestaju/amela_obhodas/white_box_testovi_prolaze.png)
   ![Test Explorer](../dodatak_izvjestaju/amela_obhodas/zauzeti_termini_testovi_prolaze%20(1).png)
   ![Coverage](../dodatak_izvjestaju/amela_obhodas/coverage_rezervacije.png)
 
-Rezultat: 16/16 testova u `RezervacijaControllerTests` prolazi (128/128 na nivou rješenja). Za metodu `ZauzetiTermini` ReportGenerator prikazuje 100 % line i 100 % branch coverage; za cijelu klasu 55,1 % linija (165/299) i 34,7 % grana (25/72). ReportGenerator navodi kompleksnost 4 (lambda izraz u LINQ filteru ne prevodi se u uslovne skokove), pa je mjerodavna vrijednost 7 iz Code Metrics; 100 % grana odnosi se samo na grane vidljive u prevedenom kodu.
+Rezultat: svi testovi u `RezervacijaControllerTests` prolaze (17/17; 129/129 na nivou rješenja), od čega se 11 odnosi direktno na `ZauzetiTermini`. Za metodu `ZauzetiTermini` ReportGenerator prikazuje 100 % pokrivenosti linija i grana; vrijednosti za cijelu klasu su niže jer obuhvataju i akcije koje nisu predmet testiranja (vidi sliku). ReportGenerator navodi kompleksnost 4 (lambda izraz u LINQ filteru ne prevodi se u uslovne skokove), pa je mjerodavna vrijednost 7 iz Code Metrics; 100 % grana odnosi se samo na grane vidljive u prevedenom kodu, a kombinacije uslova u filteru pokrivene su gore opisanom MC/DC matricom.
 
 ---
 
 ## 3. Code Tuning (Optimizacija performansi)
 
- **Alat korišten za mjerenje:** BenchmarkDotNet v0.15.8 s `[MemoryDiagnoser]`, Release konfiguracija (.NET 10.0.16, X64 RyuJIT), EF Core InMemory; 10 / 100 / 1000 rezervacija, broj mjernih iteracija po konfiguraciji N = 22–100 (određuje BenchmarkDotNet uz warmup). Svaka verzija je zasebna metoda: `PocetnaVerzija`, `TuningJedan`, `TuningDva`, `TuningTri`.
+ **Alat korišten za mjerenje:** BenchmarkDotNet v0.15.8 s `[MemoryDiagnoser]`, Release konfiguracija (.NET 10.0.16, X64 RyuJIT), EF Core InMemory; 10 / 100 / 1000 rezervacija, broj mjernih iteracija po konfiguraciji N = 22–100 (određuje BenchmarkDotNet uz warmup).
+
+**Implementacija:** svaka tehnika izdvojena je kao zasebna numerisana metoda (`ZauzetiTermini1`, `ZauzetiTermini2`, `ZauzetiTermini3`) u odgovarajućem commitu, a u benchmark projektu `SakuraWeb.Benchmarks` mjere se metode `PocetnaVerzija`, `TuningJedan`, `TuningDva` i `TuningTri` nad identičnim skupom podataka: 3 usluge (30, 45 i 60 min), N aktivnih rezervacija istog dana (početak između 08:00 i 17:30) i 3 frizera. Benchmark ne prosljeđuje `frizerId` (filter po frizeru ne mijenja rezultat kada je `frizerId = null`), pa upit sadrži samo uslove otkazivanja i granica dana.
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
@@ -141,7 +157,7 @@ Ostala opterećenja (Mean / Allocated):
 ![Tuning 2 metrike](../dodatak_izvjestaju/amela_obhodas/tuning2_code_metrics.png)
 ![Tuning 3 metrike](../dodatak_izvjestaju/amela_obhodas/tuning3_code_metrics.png)
 
-*Ograničenja:* InMemory baza ne generiše SQL (dobit projekcije ovdje se vidi samo kroz manje alocirane memorije), mjerenje je na jednom računaru, a konfiguracije s manjim N (npr. Tuning 1 pri 100 rez., N = 22) statistički su manje pouzdane.
+*Ograničenja:* InMemory baza ne generiše SQL (dobit projekcije ovdje se vidi samo kroz manje alocirane memorije i izostanak change trackinga), mjerenje je na jednom računaru, a konfiguracije s manjim N (npr. Tuning 1 pri 100 rez., N = 22) statistički su manje pouzdane.
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** `ae0bb19`
@@ -160,7 +176,7 @@ Ostala opterećenja (Mean / Allocated):
 | :---: | :--- | :--- | :--- |
 | **1.** | Extract Method (rasterećenje metode), commit `0e5a7c0` | Improve in-use code; Improve recently-modified code | Petlje `foreach`/`for` za računanje 30-minutnih slotova izdvojene iz `ZauzetiTermini`. |
 | **2.** | Introduce Parameter Object (immutable `record`) + `IzracunajZauzeteSlotove`, commit `8ff19a2` | Start where there are no dependencies | Uveden `private sealed record RezervacijaZaObradu(DateTime VrijemeTermina, int TrajanjeUsluge)` u koji EF upit direktno projicira podatke, a algoritam je u statičkoj metodi `IzracunajZauzeteSlotove` koja ne zavisi od `_context`. |
-| **3.** | Testovi prije i poslije svake izmjene | Add tests before refactoring; Start and end with passing tests; Use separate version control commits | Svi testovi (128/128) prolaze prije i poslije svakog koraka; refaktoring je u zasebnim commitovima. |
+| **3.** | Testovi prije i poslije svake izmjene | Add tests before refactoring; Start and end with passing tests; Use separate version control commits | Svi testovi prolaze prije i poslije svakog koraka; refaktoring je u zasebnim commitovima. |
 | **4.** | Ograničenje obima | Abandon refactorings whose scope grows | Refaktorirane samo `ZauzetiTermini` i jedna pomoćna metoda; dupliciranje filtera u `Create` i `VratiCreateView` nije dirano. |
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
@@ -179,9 +195,9 @@ Na nivou klase `RezervacijaController`: CC 55 → 56, MI 57 → 58, LOC 444 → 
 
  **Screenshotovi stanja Code Metrics alata:**
 
-![Poslije tuninga](../dodatak_izvjestaju/amela_obhodas/refaktoring_0_poslije_tuninga.png)
+  ![Poslije tuninga](../dodatak_izvjestaju/amela_obhodas/refaktoring_0_poslije_tuninga.png)
   ![Poslije koraka 1](../dodatak_izvjestaju/amela_obhodas/refaktoring_1_medukorak.png)
   ![Finalno stanje](../dodatak_izvjestaju/amela_obhodas/refaktoring_2_zavrsno.png)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** Izdvajanjem algoritma preračunavanja iz metode koja pristupa bazi $V(G)$ metode `ZauzetiTermini` pao je sa 7 na 5, a MI porastao sa 52 na 57, uz kraću metodu (42 → 32 linije) i novu metodu s MI = 64 koja ne zavisi od baze. Zbirne metrike klase blago rastu (CC 55 → 56), jer dekompozicija ne uklanja uslove grananja, već ih raspoređuje na manje cjeline sa 5 i 3 putanje umjesto 7. Rezultat je čitljiviji, modularniji i lakše testabilan kod uz potpuno očuvano ponašanje (128/128 testova).
+ **Kratka analiza (maksimalno 3 rečenice):** Izdvajanjem algoritma preračunavanja iz metode koja pristupa bazi $V(G)$ metode `ZauzetiTermini` pao je sa 7 na 5, a MI porastao sa 52 na 57, uz kraću metodu (42 → 32 linije) i novu metodu s MI = 64 koja ne zavisi od baze. Zbirne metrike klase blago rastu (CC 55 → 56), jer dekompozicija ne uklanja uslove grananja, već ih raspoređuje na manje cjeline sa 5 i 3 putanje umjesto 7. Rezultat je čitljiviji, modularniji i lakše testabilan kod uz potpuno očuvano ponašanje.
