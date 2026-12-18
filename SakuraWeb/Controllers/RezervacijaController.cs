@@ -403,37 +403,75 @@ public async Task<IActionResult> Create(
         }
 
 
+  
+
         // GET: Rezervacija/ZauzetiTermini?datum=2026-06-15
+        // FINALNA verzija nakon code tuning-a (tehnike 1-3) i refaktoringa
         [HttpGet]
         public async Task<IActionResult> ZauzetiTermini(
-       DateTime datum,
-       string? frizerId = null)
+            DateTime datum,
+            string? frizerId = null)
         {
-            var pocetakDana =
-            datum.Date;
-
-            var krajDana =
-            pocetakDana.AddDays(1);
+            var pocetakDana = datum.Date;
+            var krajDana = pocetakDana.AddDays(1);
 
             var rezervacije =
-            await _context.rezervacije
-               .Where(r =>
-                   !r.otkazana &&
-                   (frizerId == null ||
-                    r.frizerId == frizerId) &&
-                   r.datumRezervacije >= pocetakDana &&
-                   r.datumRezervacije < krajDana)
-               .Include(r => r.usluga)
-               .ToListAsync();
+                await _context.rezervacije
+                    .Where(r =>
+                        !r.otkazana &&
+                        (frizerId == null ||
+                         r.frizerId == frizerId) &&
+                        r.datumRezervacije >= pocetakDana &&
+                        r.datumRezervacije < krajDana)
+                    .Select(r => new RezervacijaZaObradu(
+                        r.vrijemeTermina,
+                        r.usluga.trajanje))
+                    .ToListAsync();
 
-            var zauzeto =
-            new HashSet<string>();
+            var zauzetiSlotovi =
+                IzracunajZauzeteSlotove(rezervacije);
+
+            var zauzetiTermini =
+                zauzetiSlotovi
+                    .Select(vrijeme => vrijeme.ToString(@"hh\:mm"))
+                    .ToHashSet();
+
+            return Json(zauzetiTermini);
+        }
+
+        //  Code tuning iteracije (numerisane metode, po zadatku) 
+        // [NonAction] ih isključuje iz rutiranja da ne dođe do sukoba s ZauzetiTermini.
+
+        // Tuning 1: projekcija samo potrebnih kolona (Select umjesto Include)
+        [NonAction]
+        public async Task<IActionResult> ZauzetiTermini1(
+            DateTime datum,
+            string? frizerId = null)
+        {
+            var pocetakDana = datum.Date;
+            var krajDana = pocetakDana.AddDays(1);
+
+            var rezervacije =
+                await _context.rezervacije
+                    .Where(r =>
+                        !r.otkazana &&
+                        (frizerId == null ||
+                         r.frizerId == frizerId) &&
+                        r.datumRezervacije >= pocetakDana &&
+                        r.datumRezervacije < krajDana)
+                    .Select(r => new
+                    {
+                        r.vrijemeTermina,
+                        TrajanjeUsluge = r.usluga.trajanje
+                    })
+                    .ToListAsync();
+
+            var zauzeto = new HashSet<string>();
 
             foreach (var rez in rezervacije)
             {
                 var brojTermina =
-                    (int)Math.Ceiling(
-                        rez.usluga.trajanje / 30.0);
+                    (int)Math.Ceiling(rez.TrajanjeUsluge / 30.0);
 
                 for (var i = 0; i < brojTermina; i++)
                 {
@@ -441,17 +479,113 @@ public async Task<IActionResult> Create(
                         rez.vrijemeTermina.TimeOfDay
                             .Add(TimeSpan.FromMinutes(30 * i));
 
-                    zauzeto.Add(
-                        vrijeme.ToString(@"hh\:mm"));
+                    zauzeto.Add(vrijeme.ToString(@"hh\:mm"));
                 }
             }
 
             return Json(zauzeto);
         }
 
+        // Tuning 2: HashSet<TimeSpan> i odloženo formatiranje stringova
+        [NonAction]
+        public async Task<IActionResult> ZauzetiTermini2(
+            DateTime datum,
+            string? frizerId = null)
+        {
+            var pocetakDana = datum.Date;
+            var krajDana = pocetakDana.AddDays(1);
 
+            var rezervacije =
+                await _context.rezervacije
+                    .Where(r =>
+                        !r.otkazana &&
+                        (frizerId == null ||
+                         r.frizerId == frizerId) &&
+                        r.datumRezervacije >= pocetakDana &&
+                        r.datumRezervacije < krajDana)
+                    .Select(r => new
+                    {
+                        r.vrijemeTermina,
+                        TrajanjeUsluge = r.usluga.trajanje
+                    })
+                    .ToListAsync();
+
+            var zauzeto = new HashSet<TimeSpan>();
+
+            foreach (var rez in rezervacije)
+            {
+                var brojTermina =
+                    (int)Math.Ceiling(rez.TrajanjeUsluge / 30.0);
+
+                for (var i = 0; i < brojTermina; i++)
+                {
+                    var vrijeme =
+                        rez.vrijemeTermina.TimeOfDay
+                            .Add(TimeSpan.FromMinutes(30 * i));
+
+                    zauzeto.Add(vrijeme);
+                }
+            }
+
+            var zauzetiTermini =
+                zauzeto
+                    .Select(vrijeme => vrijeme.ToString(@"hh\:mm"))
+                    .ToHashSet();
+
+            return Json(zauzetiTermini);
+        }
+
+        // Tuning 3: inkrementalno pomjeranje vremena (korak od 30 min kreira se jednom)
+        [NonAction]
+        public async Task<IActionResult> ZauzetiTermini3(
+            DateTime datum,
+            string? frizerId = null)
+        {
+            var pocetakDana = datum.Date;
+            var krajDana = pocetakDana.AddDays(1);
+
+            var rezervacije =
+                await _context.rezervacije
+                    .Where(r =>
+                        !r.otkazana &&
+                        (frizerId == null ||
+                         r.frizerId == frizerId) &&
+                        r.datumRezervacije >= pocetakDana &&
+                        r.datumRezervacije < krajDana)
+                    .Select(r => new
+                    {
+                        r.vrijemeTermina,
+                        TrajanjeUsluge = r.usluga.trajanje
+                    })
+                    .ToListAsync();
+
+            var zauzeto = new HashSet<TimeSpan>();
+            var trajanjeTermina = TimeSpan.FromMinutes(30);
+
+            foreach (var rez in rezervacije)
+            {
+                var brojTermina =
+                    (int)Math.Ceiling(rez.TrajanjeUsluge / 30.0);
+
+                var vrijeme = rez.vrijemeTermina.TimeOfDay;
+
+                for (var i = 0; i < brojTermina; i++, vrijeme = vrijeme.Add(trajanjeTermina))
+                {
+                    zauzeto.Add(vrijeme);
+                }
+            }
+
+            var zauzetiTermini =
+                zauzeto
+                    .Select(vrijeme => vrijeme.ToString(@"hh\:mm"))
+                    .ToHashSet();
+
+            return Json(zauzetiTermini);
+        }
+
+        //  Refaktoring: izdvojeni algoritam bez zavisnosti od baze 
         private static HashSet<TimeSpan> IzracunajZauzeteSlotove(
-        IEnumerable<RezervacijaZaObradu> rezervacije)
+            IEnumerable<RezervacijaZaObradu> rezervacije)
         {
             var zauzetiSlotovi = new HashSet<TimeSpan>();
             var trajanjeTermina = TimeSpan.FromMinutes(30);
@@ -475,9 +609,10 @@ public async Task<IActionResult> Create(
 
             return zauzetiSlotovi;
         }
+
         private sealed record RezervacijaZaObradu(
-        DateTime VrijemeTermina,
-        int TrajanjeUsluge);
+            DateTime VrijemeTermina,
+            int TrajanjeUsluge);
 
 
         private bool RezervacijaExists(int id)
