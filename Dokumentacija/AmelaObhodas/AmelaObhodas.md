@@ -122,7 +122,8 @@ Parovi nezavisnosti (isti ostali uslovi, ishod se mijenja samo zbog promjene tog
   ![Test Explorer](../dodatak_izvjestaju/amela_obhodas/zauzeti_termini_testovi_prolaze.png)
   ![Coverage](../dodatak_izvjestaju/amela_obhodas/coverage_rezervacije.png)
   ![Code Metrics testne klase (TC-11)](../dodatak_izvjestaju/amela_obhodas/code_metrics_testovi_mcdc.png)
-  
+ ![Terminal](../dodatak_izvjestaju/amela_obhodas/testovi_svi.png)
+ 
 Rezultat: svi testovi u `RezervacijaControllerTests` prolaze (17/17; 141/141 na nivou rješenja), od čega se 11 odnosi direktno na `ZauzetiTermini`. Za metodu `ZauzetiTermini` ReportGenerator prikazuje 100 % pokrivenosti linija i grana; vrijednosti za cijelu klasu su niže jer obuhvataju i akcije koje nisu predmet testiranja (vidi sliku). ReportGenerator navodi kompleksnost 4 (lambda izraz u LINQ filteru ne prevodi se u uslovne skokove), pa je mjerodavna vrijednost 7 iz Code Metrics; 100 % grana odnosi se samo na grane vidljive u prevedenom kodu, a kombinacije uslova u filteru pokrivene su gore opisanom MC/DC matricom.
 
 ---
