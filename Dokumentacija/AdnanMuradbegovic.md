@@ -9,7 +9,7 @@
 
 ## 1. McCabe metrika i kontrolni graf 
 
-**Početni Git commit hash (baseline):** `[366f5d5]`
+**Početni Git commit hash (baseline):** `[62b1b12]`
 
 ### 1.1. Poređenje ručnog proračuna i IDE alata
 
@@ -55,7 +55,7 @@
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `[unijeti hash]`
+ **Git commit hash sa implementiranim testovima:** `[a224aa4]`
 
 ### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
@@ -85,8 +85,8 @@
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
-  `(slika)`
-
+![alt text](dodatak_izvjestaju/adnan_muradbegovic/pokretanje_testova.png)
+![alt text](dodatak_izvjestaju/adnan_muradbegovic/pokrivenost.png)
 ---
 
 ## 3. Code Tuning (Optimizacija performansi)
