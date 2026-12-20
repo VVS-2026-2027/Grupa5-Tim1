@@ -99,7 +99,7 @@
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
 | **0. Baseline (prije tuninga)** | `[bff7edb]` | Početno stanje metode `Create` | `[186.5 μs]` | `[60.82 KB]` | `[8]` | `[48]` |
-| **1. [Naziv tehnike 1]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **1. Isključivanje automatskog praćenja promjena (EF Core AutoDetectChanges) – izbjegavanje nepotrebnog posla** | `[adb8926]` | `[Create1 isključuje ChangeTracker.AutoDetectChangesEnabled, pa SaveChangesAsync ne prolazi kroz sve praćene entitete jer se oni samo dodaju.]` | `[137.2 μs]` | `[54.31 KB]` | `[8]` | `[broj]` |
 | **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 | **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 

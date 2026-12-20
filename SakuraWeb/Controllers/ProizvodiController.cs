@@ -229,6 +229,63 @@ public ProizvodiController(
             return View(proizvod);
         }
 
+        // Code tuning 2 (nadovezuje se na Create1): grupno dodavanje veza (batching).
+        // Veze se prvo skupe u liste unaprijed poznatog kapaciteta, pa se u kontekst
+        // dodaju jednim pozivom AddRange umjesto zasebnog Add poziva za svaku vezu.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create2([Bind("id,naziv,cijena,kategorija,volumen,slikaPutanja,poeniPr")] Proizvod proizvod, IFormFile? slika, int[]? benefitIds, int[]? sastojakIds)
+        {
+            if (ModelState.IsValid)
+            {
+                _context.ChangeTracker.AutoDetectChangesEnabled = false;
+
+                if (slika != null && slika.Length > 0)
+                {
+                    string uploadsFolder = Path.Combine(_environment.WebRootPath, "img");
+                    Directory.CreateDirectory(uploadsFolder);
+
+                    string uniqueFileName = Guid.NewGuid().ToString() + Path.GetExtension(slika.FileName);
+                    string filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await slika.CopyToAsync(stream);
+                    }
+
+                    proizvod.slikaPutanja = uniqueFileName;
+                }
+                _context.Add(proizvod);
+                await _context.SaveChangesAsync();
+
+                if (benefitIds != null)
+                {
+                    var noviBenefiti = new List<ProizvodBenefit>(benefitIds.Length);
+                    foreach (var bId in benefitIds)
+                    {
+                        noviBenefiti.Add(new ProizvodBenefit { proizvodId = proizvod.id, benefitId = bId });
+                    }
+                    _context.proizvodiBenefiti.AddRange(noviBenefiti);
+                }
+                if (sastojakIds != null)
+                {
+                    var noviSastojci = new List<ProizvodSastojak>(sastojakIds.Length);
+                    foreach (var sId in sastojakIds)
+                    {
+                        noviSastojci.Add(new ProizvodSastojak { proizvodId = proizvod.id, sastojakId = sId });
+                    }
+                    _context.proizvodiSastojci.AddRange(noviSastojci);
+                }
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            ViewData["Benefiti"] = _context.benefiti.ToList();
+            ViewData["Sastojci"] = _context.sastojci.ToList();
+            return View(proizvod);
+        }
+
         // GET: Proizvodi/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
