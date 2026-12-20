@@ -290,59 +290,93 @@ public ProizvodiController(
         // prvog spremanja. Proizvod je već spremljen i potreban je samo njegov id, pa se
         // ChangeTracker.Clear() poziva prije dodavanja veza; drugi SaveChangesAsync tako
         // obrađuje samo nove veze, a ne i proizvod koji se više ne mijenja.
+        // Refaktoring: guard clause umjesto ugniježđenog bloka, a upload slike, dodavanje
+        // veza i priprema podataka za formu izdvojeni su u zasebne metode.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create3([Bind("id,naziv,cijena,kategorija,volumen,slikaPutanja,poeniPr")] Proizvod proizvod, IFormFile? slika, int[]? benefitIds, int[]? sastojakIds)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                _context.ChangeTracker.AutoDetectChangesEnabled = false;
-
-                if (slika != null && slika.Length > 0)
-                {
-                    string uploadsFolder = Path.Combine(_environment.WebRootPath, "img");
-                    Directory.CreateDirectory(uploadsFolder);
-
-                    string uniqueFileName = Guid.NewGuid().ToString() + Path.GetExtension(slika.FileName);
-                    string filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                    using (var stream = new FileStream(filePath, FileMode.Create))
-                    {
-                        await slika.CopyToAsync(stream);
-                    }
-
-                    proizvod.slikaPutanja = uniqueFileName;
-                }
-                _context.Add(proizvod);
-                await _context.SaveChangesAsync();
-                _context.ChangeTracker.Clear();
-
-                if (benefitIds != null)
-                {
-                    var noviBenefiti = new List<ProizvodBenefit>(benefitIds.Length);
-                    foreach (var bId in benefitIds)
-                    {
-                        noviBenefiti.Add(new ProizvodBenefit { proizvodId = proizvod.id, benefitId = bId });
-                    }
-                    _context.proizvodiBenefiti.AddRange(noviBenefiti);
-                }
-                if (sastojakIds != null)
-                {
-                    var noviSastojci = new List<ProizvodSastojak>(sastojakIds.Length);
-                    foreach (var sId in sastojakIds)
-                    {
-                        noviSastojci.Add(new ProizvodSastojak { proizvodId = proizvod.id, sastojakId = sId });
-                    }
-                    _context.proizvodiSastojci.AddRange(noviSastojci);
-                }
-                await _context.SaveChangesAsync();
-
-                return RedirectToAction(nameof(Index));
+                PripremiPodatkeZaFormu();
+                return View(proizvod);
             }
 
+            _context.ChangeTracker.AutoDetectChangesEnabled = false;
+
+            await SacuvajSlikuAsync(proizvod, slika);
+            _context.Add(proizvod);
+            await _context.SaveChangesAsync();
+            _context.ChangeTracker.Clear();
+
+            DodajBenefite(proizvod.id, benefitIds);
+            DodajSastojke(proizvod.id, sastojakIds);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        private const string FolderSlika = "img";
+
+        // Sprema poslanu sliku u wwwroot/img pod jedinstvenim imenom i upisuje ime u proizvod.
+        private async Task SacuvajSlikuAsync(Proizvod proizvod, IFormFile? slika)
+        {
+            if (slika == null || slika.Length == 0)
+            {
+                return;
+            }
+
+            string uploadsFolder = Path.Combine(_environment.WebRootPath, FolderSlika);
+            Directory.CreateDirectory(uploadsFolder);
+
+            string uniqueFileName = Guid.NewGuid().ToString() + Path.GetExtension(slika.FileName);
+            string filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await slika.CopyToAsync(stream);
+            }
+
+            proizvod.slikaPutanja = uniqueFileName;
+        }
+
+        // Dodaje veze proizvod-benefit jednim AddRange pozivom (tuning tehnika 2).
+        private void DodajBenefite(int proizvodId, int[]? benefitIds)
+        {
+            if (benefitIds == null)
+            {
+                return;
+            }
+
+            var noviBenefiti = new List<ProizvodBenefit>(benefitIds.Length);
+            foreach (var bId in benefitIds)
+            {
+                noviBenefiti.Add(new ProizvodBenefit { proizvodId = proizvodId, benefitId = bId });
+            }
+            _context.proizvodiBenefiti.AddRange(noviBenefiti);
+        }
+
+        // Dodaje veze proizvod-sastojak jednim AddRange pozivom (tuning tehnika 2).
+        private void DodajSastojke(int proizvodId, int[]? sastojakIds)
+        {
+            if (sastojakIds == null)
+            {
+                return;
+            }
+
+            var noviSastojci = new List<ProizvodSastojak>(sastojakIds.Length);
+            foreach (var sId in sastojakIds)
+            {
+                noviSastojci.Add(new ProizvodSastojak { proizvodId = proizvodId, sastojakId = sId });
+            }
+            _context.proizvodiSastojci.AddRange(noviSastojci);
+        }
+
+        // Puni liste benefita i sastojaka potrebne za prikaz forme.
+        private void PripremiPodatkeZaFormu()
+        {
             ViewData["Benefiti"] = _context.benefiti.ToList();
             ViewData["Sastojci"] = _context.sastojci.ToList();
-            return View(proizvod);
         }
 
         // GET: Proizvodi/Edit/5

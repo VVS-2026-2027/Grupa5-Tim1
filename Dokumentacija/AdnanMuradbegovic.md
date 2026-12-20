@@ -117,20 +117,22 @@
 
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
-| **1.** | `[npr. Extract Method]` | `[npr. Stavka 4 - Preduga metoda]` | `[Izdvojen blok za validaciju u zasebnu metodu]` |
-| **2.** | `[npr. Replace Magic Number]` | `[npr. Stavka 12 - Magični brojevi]` | `[Uvedene konstante za koeficijente]` |
-| **3.** | `[...]` | `[...]` | `[...]` |
+| **1.** | `[Replace Nested Conditional with Guard Clause]` | `[Statement-level: Replace a complicated conditional / nested if with a guard clause (early return)]` | `[Umjesto da je cijela logika spremanja ugniježđena u if (ModelState.IsValid), Create3 na početku za neispravan model odmah vraća formu, pa glavni tok ide bez dodatnog nivoa uvlačenja.]` |
+| **2.** | `[Extract Method]` | `[Routine-level: Extract a routine]` | `[Upload slike izdvojen je u SacuvajSlikuAsync, a dodavanje veza u DodajBenefite i DodajSastojke; uslovi i petlje iz Create3 prešli su u te metode, uz zadržane tuning tehnike (AddRange, unaprijed alocirane liste).]` |
+| **3.** | `[Extract Method]` | `[Routine-level: Extract a routine]` | `[Punjenje ViewData lista benefita i sastojaka za prikaz forme izdvojeno je u PripremiPodatkeZaFormu.]` |
+| **4.** | `[Replace Magic Number (string) with Named Constant]` | `[Data-level: Replace a magic number/string with a named constant]` | `[Naziv foldera "img" zamijenjen je konstantom FolderSlika.]` |
+| **5.** | `[Testovi prije i poslije refaktoringa]` | `[Start and end with passing tests; Add tests before refactoring]` | `[Dodana su 3 testa za Create3 (guard clause, slika sa vezama, prazna slika i null ID-evi); svih 152 testova prolazi.]` |
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
 
 | Metrika (Code Metrics) | Poslije Code Tuninga (Faza 3) | Poslije Refaktoringa (Faza 4) | Promjena ($\Delta$) |
 | :--- | :---: | :---: | :---: |
-| **Ciklomatska kompleksnost ($V(G)$)** | `[broj]` | `[broj]` | `[npr. -4]` |
-| **Broj linija koda (LOC)** | `[broj]` | `[broj]` | `[npr. -12]` |
-| **Indeks održavanja (MI)** | `[broj]` | `[broj]` | `[npr. +15]` |
+| **Ciklomatska kompleksnost ($V(G)$)** | `[8]` | `[2]` | `[-6]` |
+| **Broj linija koda (LOC)** | `[broj]` | `[broj]` | `[razlika]` |
+| **Indeks održavanja (MI)** | `[broj]` | `[broj]` | `[razlika]` |
 
  **Screenshot finalnog stanja Code Metrics alata:**
   `(slika)`
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** `[Kako je refaktoring utjecao na čitljivost i metrike?]`
+ **Kratka analiza (maksimalno 3 rečenice):** `[Uvođenjem guard clause-a i izdvajanjem uploada slike, dodavanja veza i pripreme forme u pomoćne metode, Create3 je postala kratak niz koraka koji se čita odozgo prema dolje bez ugniježđenih blokova. Ciklomatska kompleksnost metode smanjena je sa 8 na 2 (preostaje samo provjera ModelState), LOC sa [broj] na [broj], a MI povećan sa [broj] na [broj]; uslovi nisu nestali nego su raspoređeni na pomoćne metode sa V(G) 2–3. Ponašanje i tuning tehnike su očuvani, što potvrđuje svih 152 testova.]`
