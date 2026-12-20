@@ -113,21 +113,21 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 ## 3. Code Tuning (Optimizacija performansi)
 
- **Alat korišten za mjerenje:** `[npr. BenchmarkDotNet / Stopwatch (navesti broj iteracija)]`
+ **Alat korišten za mjerenje:** `[BenchmarkDotNet]`
 
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** | `[hash]` | Početno stanje metode | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **1. [Naziv tehnike 1]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **0. Baseline (prije tuninga)** |  | Početna metoda učitava odgovore u listu i sabira bodove petljom. | 158.82 μs | 143.89 KB | 15 | 43 |
+| **1. Optimizacija pristupa podacima (`AsNoTracking` + `SumAsync`)** |  | Zbir bodova računa se direktno upitom, bez materijalizacije liste odgovora i ručne petlje. | 82.85 μs | 47.11 KB | 14 | 44 |
+| **2. [Naziv tehnike 2]** |  | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **3. [Naziv tehnike 3]** |  | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
- **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
- **Kratka analiza (maksimalno 4 rečenice):** `[Prokomentarisati utjecaj tuninga na brzinu/memoriju i objasniti zašto je došlo do promjene McCabe metrike i Indeksa održavanja.]`
+ **Git commit hash sa implementiranim promjenama:**
+ **Kratka analiza (maksimalno 4 rečenice):** U benchmarku sa 100 odgovora, P1 je smanjio prosječno vrijeme sa 158.82 μs na 82.85 μs, a alociranu memoriju sa 143.89 KB na 47.11 KB. McCabeova složenost se smanjila sa 15 na 14 jer je uklonjena petlja za sabiranje odgovora, dok se indeks održavanja povećao sa 43 na 44. Rezultati su za EF Core InMemory benchmark i ovaj konkretan ulaz.
 
 ---
 
