@@ -552,4 +552,98 @@ public class ProizvodiControllerTests
             Directory.Delete(webRoot, true);
         }
     }
+
+    // Refaktoring: guard clause - neispravan model vraća formu sa podacima iz PripremiPodatkeZaFormu
+    [Fact]
+    public async Task Create3_InvalidModelState_ReturnsViewWithoutSaving()
+    {
+        await using var db = TestContext.Create();
+        await SeedBenefitsAndIngredientsAsync(db);
+
+        var controller = CreateController(db);
+        controller.ModelState.AddModelError("naziv", "Naziv je obavezan.");
+
+        var product = CreateValidProduct();
+
+        var result = await controller.Create3(product, null, new[] { 1 }, new[] { 1 });
+
+        var view = Assert.IsType<ViewResult>(result);
+        Assert.Same(product, view.Model);
+        Assert.Equal(2, Assert.IsAssignableFrom<List<Benefit>>(view.ViewData["Benefiti"]).Count);
+        Assert.Equal(2, Assert.IsAssignableFrom<List<Sastojak>>(view.ViewData["Sastojci"]).Count);
+        Assert.Empty(db.proizvodi);
+        Assert.Empty(db.proizvodiBenefiti);
+        Assert.Empty(db.proizvodiSastojci);
+    }
+
+    // Refaktoring: izdvojene metode SacuvajSlikuAsync, DodajBenefite i DodajSastojke
+    [Fact]
+    public async Task Create3_ImageAndMultipleLinks_SavesEverythingThroughExtractedHelpers()
+    {
+        await using var db = TestContext.Create();
+        await SeedBenefitsAndIngredientsAsync(db);
+        var webRoot = CreateTempWebRoot();
+
+        try
+        {
+            var controller = CreateControllerWithWebRoot(db, webRoot);
+
+            var result =
+                await controller.Create3(
+                    CreateValidProduct(),
+                    CreateImage(new byte[] { 1, 2, 3 }),
+                    new[] { 1, 2 },
+                    new[] { 1, 2 });
+
+            var redirect = Assert.IsType<RedirectToActionResult>(result);
+            Assert.Equal(nameof(ProizvodiController.Index), redirect.ActionName);
+
+            var saved = Assert.Single(db.proizvodi);
+            Assert.True(File.Exists(Path.Combine(webRoot, "img", saved.slikaPutanja!)));
+
+            Assert.Equal(
+                new[] { 1, 2 },
+                db.proizvodiBenefiti
+                    .Where(link => link.proizvodId == saved.id)
+                    .Select(link => link.benefitId)
+                    .OrderBy(id => id));
+
+            Assert.Equal(
+                new[] { 1, 2 },
+                db.proizvodiSastojci
+                    .Where(link => link.proizvodId == saved.id)
+                    .Select(link => link.sastojakId)
+                    .OrderBy(id => id));
+        }
+        finally
+        {
+            Directory.Delete(webRoot, true);
+        }
+    }
+
+    // Refaktoring: prazna slika i null ID-evi - pomoćne metode se ranije vraćaju bez izmjena
+    [Fact]
+    public async Task Create3_EmptyImageAndNullIds_SavesProductWithoutUploadOrLinks()
+    {
+        await using var db = TestContext.Create();
+        var webRoot = CreateTempWebRoot();
+
+        try
+        {
+            var controller = CreateControllerWithWebRoot(db, webRoot);
+
+            var result = await controller.Create3(CreateValidProduct(), CreateImage(Array.Empty<byte>()), null, null);
+
+            Assert.IsType<RedirectToActionResult>(result);
+            var saved = Assert.Single(db.proizvodi);
+            Assert.Null(saved.slikaPutanja);
+            Assert.False(Directory.Exists(Path.Combine(webRoot, "img")));
+            Assert.Empty(db.proizvodiBenefiti);
+            Assert.Empty(db.proizvodiSastojci);
+        }
+        finally
+        {
+            Directory.Delete(webRoot, true);
+        }
+    }
 }

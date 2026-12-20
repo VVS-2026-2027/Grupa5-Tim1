@@ -99,9 +99,9 @@
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
 | **0. Baseline (prije tuninga)** | `[bff7edb]` | Početno stanje metode `Create` | `[136.6 μs]` | `[60.83 KB]` | `[8]` | `[48]` |
-| **1. Isključivanje automatskog praćenja promjena (EF Core AutoDetectChanges) – izbjegavanje nepotrebnog posla** | `[adb8926]` | `[Create1 isključuje ChangeTracker.AutoDetectChangesEnabled, pa SaveChangesAsync ne prolazi kroz sve praćene entitete jer se oni samo dodaju.]` | `[108.6 μs]` | `[54.31 KB]` | `[8]` | `[broj]` |
-| **2. Grupno dodavanje veza (AddRange, batching) uz unaprijed alocirane liste** | `[ab67ac8]` | `[Create2 skuplja veze u liste unaprijed poznatog kapaciteta i dodaje ih u kontekst jednim AddRange pozivom umjesto zasebnog Add za svaku vezu.]` | `[109.4 μs]` | `[54.27 KB]` | `[8]` | `[broj]` |
-| **3. Oslobađanje praćenih entiteta nakon prvog spremanja (ChangeTracker.Clear) – smanjenje posla u drugom SaveChanges** | `[14ae46a]` | `[Create3 nakon spremanja proizvoda poziva ChangeTracker.Clear(), pa drugi SaveChangesAsync obrađuje samo nove veze, a ne i već spremljeni proizvod.]` | `[99.3 μs]` | `[52.13 KB]` | `[8]` | `[broj]` |
+| **1. Isključivanje automatskog praćenja promjena (EF Core AutoDetectChanges) – izbjegavanje nepotrebnog posla** | `[adb8926]` | `[Create1 isključuje ChangeTracker.AutoDetectChangesEnabled, pa SaveChangesAsync ne prolazi kroz sve praćene entitete jer se oni samo dodaju.]` | `[108.6 μs]` | `[54.31 KB]` | `[8]` | `[48]` |
+| **2. Grupno dodavanje veza (AddRange, batching) uz unaprijed alocirane liste** | `[ab67ac8]` | `[Create2 skuplja veze u liste unaprijed poznatog kapaciteta i dodaje ih u kontekst jednim AddRange pozivom umjesto zasebnog Add za svaku vezu.]` | `[109.4 μs]` | `[54.27 KB]` | `[8]` | `[46]` |
+| **3. Oslobađanje praćenih entiteta nakon prvog spremanja (ChangeTracker.Clear) – smanjenje posla u drugom SaveChanges** | `[14ae46a]` | `[Create3 nakon spremanja proizvoda poziva ChangeTracker.Clear(), pa drugi SaveChangesAsync obrađuje samo nove veze, a ne i već spremljeni proizvod.]` | `[99.3 μs]` | `[52.13 KB]` | `[8]` | `[45]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
@@ -128,11 +128,11 @@
 | Metrika (Code Metrics) | Poslije Code Tuninga (Faza 3) | Poslije Refaktoringa (Faza 4) | Promjena ($\Delta$) |
 | :--- | :---: | :---: | :---: |
 | **Ciklomatska kompleksnost ($V(G)$)** | `[8]` | `[2]` | `[-6]` |
-| **Broj linija koda (LOC)** | `[broj]` | `[broj]` | `[razlika]` |
-| **Indeks održavanja (MI)** | `[broj]` | `[broj]` | `[razlika]` |
+| **Broj linija koda (LOC)** | `[58]` | `[29]` | `[-29]` |
+| **Indeks održavanja (MI)** | `[45]` | `[58]` | `[+13]` |
 
  **Screenshot finalnog stanja Code Metrics alata:**
-  `(slika)`
+  ![Code Metrics nakon refaktoringa](dodatak_izvjestaju/adnan_muradbegovic/metrike_final.PNG)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** `[Uvođenjem guard clause-a i izdvajanjem uploada slike, dodavanja veza i pripreme forme u pomoćne metode, Create3 je postala kratak niz koraka koji se čita odozgo prema dolje bez ugniježđenih blokova. Ciklomatska kompleksnost metode smanjena je sa 8 na 2 (preostaje samo provjera ModelState), LOC sa [broj] na [broj], a MI povećan sa [broj] na [broj]; uslovi nisu nestali nego su raspoređeni na pomoćne metode sa V(G) 2–3. Ponašanje i tuning tehnike su očuvani, što potvrđuje svih 152 testova.]`
+ **Kratka analiza (maksimalno 3 rečenice):** `[Uvođenjem guard clause-a i izdvajanjem uploada slike, dodavanja veza i pripreme forme u pomoćne metode, Create3 je postala kratak niz koraka koji se čita odozgo prema dolje bez ugniježđenih blokova. Ciklomatska kompleksnost metode smanjena je sa 8 na 2 (preostaje samo provjera ModelState), LOC sa 58 na 29, a MI povećan sa 45 na 58 (class coupling metode pao je sa 33 na 15); uslovi nisu nestali nego su raspoređeni na pomoćne metode sa V(G) 2–3. Ponašanje i tuning tehnike su očuvani, što potvrđuje svih 152 testova.]`
