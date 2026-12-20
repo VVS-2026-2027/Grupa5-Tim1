@@ -176,6 +176,59 @@ public ProizvodiController(
             return View(proizvod);
         }
 
+        // Code tuning 1: isključeno automatsko otkrivanje promjena (EF Core change tracking).
+        // Svi entiteti se samo dodaju (stanje Added), pa SaveChangesAsync ne mora
+        // pri svakom pozivu prolaziti kroz sve praćene entitete (DetectChanges).
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create1([Bind("id,naziv,cijena,kategorija,volumen,slikaPutanja,poeniPr")] Proizvod proizvod, IFormFile? slika, int[]? benefitIds, int[]? sastojakIds)
+        {
+            if (ModelState.IsValid)
+            {
+                _context.ChangeTracker.AutoDetectChangesEnabled = false;
+
+                if (slika != null && slika.Length > 0)
+                {
+                    string uploadsFolder = Path.Combine(_environment.WebRootPath, "img");
+                    Directory.CreateDirectory(uploadsFolder);
+
+                    string uniqueFileName = Guid.NewGuid().ToString() + Path.GetExtension(slika.FileName);
+                    string filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await slika.CopyToAsync(stream);
+                    }
+
+                    proizvod.slikaPutanja = uniqueFileName;
+                }
+                _context.Add(proizvod);
+                await _context.SaveChangesAsync();
+
+                if (benefitIds != null)
+                {
+                    foreach (var bId in benefitIds)
+                    {
+                        _context.proizvodiBenefiti.Add(new ProizvodBenefit { proizvodId = proizvod.id, benefitId = bId });
+                    }
+                }
+                if (sastojakIds != null)
+                {
+                    foreach (var sId in sastojakIds)
+                    {
+                        _context.proizvodiSastojci.Add(new ProizvodSastojak { proizvodId = proizvod.id, sastojakId = sId });
+                    }
+                }
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            ViewData["Benefiti"] = _context.benefiti.ToList();
+            ViewData["Sastojci"] = _context.sastojci.ToList();
+            return View(proizvod);
+        }
+
         // GET: Proizvodi/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {

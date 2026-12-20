@@ -61,6 +61,19 @@ public class ProizvodiCreateBenchmark
             _sastojakIds);
     }
 
+    [Benchmark]
+    public async Task<IActionResult> Create1()
+    {
+        await using var context = new ApplicationDbContext(_options);
+        var controller = new ProizvodiController(context, _environment);
+
+        return await controller.Create1(
+            NoviProizvod(),
+            null,
+            _benefitIds,
+            _sastojakIds);
+    }
+
     private sealed class BenchmarkWebHostEnvironment : IWebHostEnvironment
     {
         public string WebRootPath { get; set; } = Path.GetTempPath();

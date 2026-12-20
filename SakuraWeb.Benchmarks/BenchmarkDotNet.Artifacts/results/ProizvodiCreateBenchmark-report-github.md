@@ -9,6 +9,7 @@ Intel Core i5-1035G1 CPU 1.00GHz (Max: 1.19GHz), 1 CPU, 8 logical and 4 physical
 InvocationCount=1000  UnrollFactor=1  
 
 ```
-| Method         | Mean     | Error   | StdDev   | Ratio | RatioSD | Gen0    | Gen1   | Allocated | Alloc Ratio |
-|--------------- |---------:|--------:|---------:|------:|--------:|--------:|-------:|----------:|------------:|
-| CreateBaseline | 186.5 μs | 4.26 μs | 12.42 μs |  1.00 |    0.09 | 17.0000 | 4.0000 |  60.82 KB |        1.00 |
+| Method         | Mean     | Error   | StdDev  | Ratio | RatioSD | Gen0    | Gen1   | Allocated | Alloc Ratio |
+|--------------- |---------:|--------:|--------:|------:|--------:|--------:|-------:|----------:|------------:|
+| CreateBaseline | 171.5 μs | 3.37 μs | 4.83 μs |  1.00 |    0.04 | 17.0000 | 4.0000 |  60.82 KB |        1.00 |
+| Create1        | 137.2 μs | 2.28 μs | 2.44 μs |  0.80 |    0.03 | 14.0000 | 3.0000 |  54.31 KB |        0.89 |
