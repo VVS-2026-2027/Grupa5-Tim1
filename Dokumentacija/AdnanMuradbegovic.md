@@ -91,16 +91,16 @@
 
 ## 3. Code Tuning (Optimizacija performansi)
 
- **Alat korišten za mjerenje:** `[BenchmarkDotNet v0.15.8 sa [MemoryDiagnoser], Release konfiguracija (.NET 10.0.16, X64 RyuJIT), EF Core InMemory; 1000 poziva po iteraciji, N = 98 mjernih iteracija]`
+ **Alat korišten za mjerenje:** `[BenchmarkDotNet v0.15.8 sa [MemoryDiagnoser], Release konfiguracija (.NET 10.0.16, X64 RyuJIT), EF Core InMemory; 1000 poziva po iteraciji; broj mjernih iteracija N = 16–98 (određuje BenchmarkDotNet), sve verzije mjerene u istom pokretanju]`
 
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** | `[bff7edb]` | Početno stanje metode `Create` | `[186.5 μs]` | `[60.82 KB]` | `[8]` | `[48]` |
-| **1. Isključivanje automatskog praćenja promjena (EF Core AutoDetectChanges) – izbjegavanje nepotrebnog posla** | `[adb8926]` | `[Create1 isključuje ChangeTracker.AutoDetectChangesEnabled, pa SaveChangesAsync ne prolazi kroz sve praćene entitete jer se oni samo dodaju.]` | `[137.2 μs]` | `[54.31 KB]` | `[8]` | `[broj]` |
-| **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **0. Baseline (prije tuninga)** | `[bff7edb]` | Početno stanje metode `Create` | `[177.4 μs]` | `[60.82 KB]` | `[8]` | `[48]` |
+| **1. Isključivanje automatskog praćenja promjena (EF Core AutoDetectChanges) – izbjegavanje nepotrebnog posla** | `[adb8926]` | `[Create1 isključuje ChangeTracker.AutoDetectChangesEnabled, pa SaveChangesAsync ne prolazi kroz sve praćene entitete jer se oni samo dodaju.]` | `[142.2 μs]` | `[54.31 KB]` | `[8]` | `[broj]` |
+| **2. Grupno dodavanje veza (AddRange, batching) uz unaprijed alocirane liste** | `[ab67ac8]` | `[Create2 skuplja veze u liste unaprijed poznatog kapaciteta i dodaje ih u kontekst jednim AddRange pozivom umjesto zasebnog Add za svaku vezu.]` | `[141.3 μs]` | `[54.26 KB]` | `[8]` | `[broj]` |
 | **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
