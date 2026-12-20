@@ -5,6 +5,9 @@
 * **Tim / Grupa:** [Grupa5/Tim1]
 * **Analizirana metoda:** `AnketaController.Preporuka()` 
 
+
+> **Napomena za studente:** Popunjavajte isključivo polja označena u uglastim zagradama `[...]`. Držite se ograničenja broja rečenica - duži generički tekstovi se neće čitati niti bodovati. Svi dokazi (slike, logovi) moraju biti commitovani u repozitorij u folderu `/dodatak_izvjestaju/ime_studenta`.
+
 ---
 
 ## 0. Proširenje metode
@@ -72,7 +75,7 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `[740e5d7]`
+ **Git commit hash sa implementiranim testovima:** `[unijeti hash]`
 
 ### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
@@ -117,39 +120,39 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** | `[f6efcb6]` | Početno stanje metode `Preporuka` | `[119.19 μs]` | `[41 KB]` | `[15]` | `[43]` |
-| **1. Zamjena LINQ Any i EF Core change tracking** | `[1004435]` | `Validacija ID-eva koristi for petlju umjesto Any(), a read-only upiti koriste AsNoTracking().` | `[90.49 μs]` | `[37.63 KB]` | `[16]` | `[42]` |
-| **2. Switch / izbjegavanje nepotrebnog računanja** | `[2a3d5b6]` | `Preporuka2 koristi switch po kategoriji i računa razliku bodova samo za podržane kategorije.` | `[91.65 μs]` | `[37.63 KB]` | `[16]` | `[41]` |
-| **3. Smanjenje alokacija pri formiranju rezultata** | `[6ea83d5]` | `Preporuka3 unaprijed alocira listu kapaciteta tri i dodaje samo pronađene preporuke, bez privremenih null elemenata i LINQ Where.` | `[97.93 μs]` | `[37.87 KB]` | `[16]` | `[40]` |
+| **0. Baseline (prije tuninga)** | `[hash]` | Početno stanje metode | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **1. [Naziv tehnike 1]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
- **Git commit hash sa implementiranim promjenama:** `[30b25df]`
- **Kratka analiza (maksimalno 4 rečenice):** `[U odnosu na baseline (119.19 μs, 41 KB), Preporuka1 je najbrža sa 90.49 μs i smanjuje alokacije na 37.63 KB; Preporuka2 postiže 91.65 μs uz iste alokacije, dok je Preporuka3 najsporija tuning verzija sa 97.93 μs i 37.87 KB. McCabeova kompleksnost raste sa 15 na 16 jer Preporuka1 zamjenjuje jedan složeni uslov dodatnim zasebnim grananjem za null i uslovom u for-petlji, što uvodi još jednu odluku; kasnije verzije zadržavaju tu odluku. MI pada sa 43 na 40 jer tuning metode ponavljaju cijelu logiku umjesto da je izdvoje u zajedničku metodu, čime raste broj linija i ukupna složenost koda.]`
+ **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
+ **Kratka analiza (maksimalno 4 rečenice):** `[Prokomentarisati utjecaj tuninga na brzinu/memoriju i objasniti zašto je došlo do promjene McCabe metrike i Indeksa održavanja.]`
 
 ---
 
 ## 4. Refaktoring
 
- **Finalni Git commit hash (nakon refaktoringa):** `[ff8b6de]` 
+ **Finalni Git commit hash (nakon refaktoringa):** `[unijeti hash]`
 
 ### 4.1. Pregled refaktoring koraka po checklisti
 
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
-| **1.** | `[Extract Method]` | `[Routine-level: Extract a routine]` | `[Validacija ID-eva izdvojena je u HasInvalidAnswerIds.]` |
-| **2.** | `[Extract Method]` | `[Routine-level: Extract a routine]` | `[Sabiranje bodova izdvojeno je u CalculateTotalPointsAsync.]` |
-| **3.** | `[Extract Method]` | `[Routine-level: Extract a routine]` | `[Odabir proizvoda i formiranje liste preporuka izdvojeni su u FindRecommendationsAsync.]` |
+| **1.** | `[npr. Extract Method]` | `[npr. Stavka 4 - Preduga metoda]` | `[Izdvojen blok za validaciju u zasebnu metodu]` |
+| **2.** | `[npr. Replace Magic Number]` | `[npr. Stavka 12 - Magični brojevi]` | `[Uvedene konstante za koeficijente]` |
+| **3.** | `[...]` | `[...]` | `[...]` |
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
 
 | Metrika (Code Metrics) | Poslije Code Tuninga (Faza 3) | Poslije Refaktoringa (Faza 4) | Promjena ($\Delta$) |
 | :--- | :---: | :---: | :---: |
-| **Ciklomatska kompleksnost ($V(G)$)** | `[16]` | `[2]` | `[-14]` |
-| **Broj linija koda (LOC)** | `[92]` | `[13]` | `[-79]` |
-| **Indeks održavanja (MI)** | `[40]` | `[70]` | `[+30]` |
+| **Ciklomatska kompleksnost ($V(G)$)** | `[broj]` | `[broj]` | `[npr. -4]` |
+| **Broj linija koda (LOC)** | `[broj]` | `[broj]` | `[npr. -12]` |
+| **Indeks održavanja (MI)** | `[broj]` | `[broj]` | `[npr. +15]` |
 
  **Screenshot finalnog stanja Code Metrics alata:**
-  ![Refactor](dodatak_izvjestaju/irma_ibrovic/nakonrefactor.png)
+  `(slika)`
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** `[Izdvajanjem validacije, sabiranja bodova i pretrage preporuka u pomoćne metode, Preporuka3 je postala kraća i preglednija. Ciklomatska kompleksnost metode smanjena je sa 16 na 2, LOC sa 92 na 13, a MI povećan sa 40 na 70.]`
+ **Kratka analiza (maksimalno 3 rečenice):** `[Kako je refaktoring utjecao na čitljivost i metrike?]`
