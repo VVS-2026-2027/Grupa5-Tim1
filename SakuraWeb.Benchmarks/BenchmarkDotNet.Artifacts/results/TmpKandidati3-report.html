@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>TmpKandidati3-20261220-165208</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.15.8, Windows 10 (10.0.19045.6466/22H2/2022Update)
+Intel Core i5-1035G1 CPU 1.00GHz (Max: 1.19GHz), 1 CPU, 8 logical and 4 physical cores
+.NET SDK 11.0.101
+  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  Job-QDEKQG : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+</code></pre>
+<pre><code>InvocationCount=1000  MaxIterationCount=150  MinIterationCount=60  
+UnrollFactor=1  
+</code></pre>
+
+<table>
+<thead><tr><th>Method     </th><th>Mean</th><th>Error</th><th>StdDev</th><th>Median</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Gen1</th><th>Gen2</th><th>Allocated</th><th>Alloc Ratio</th>
+</tr>
+</thead><tbody><tr><td>Create2</td><td>160.2 &mu;s</td><td>3.49 &mu;s</td><td>12.18 &mu;s</td><td>156.7 &mu;s</td><td>1.01</td><td>0.10</td><td>14.0000</td><td>3.0000</td><td>-</td><td>53.74 KB</td><td>1.00</td>
+</tr><tr><td>ClearPoslijePrvog</td><td>126.7 &mu;s</td><td>2.17 &mu;s</td><td>4.66 &mu;s</td><td>125.9 &mu;s</td><td>0.80</td><td>0.06</td><td>14.0000</td><td>3.0000</td><td>2.0000</td><td>51.6 KB</td><td>0.96</td>
+</tr><tr><td>BezTransakcije</td><td>159.4 &mu;s</td><td>3.18 &mu;s</td><td>7.43 &mu;s</td><td>158.6 &mu;s</td><td>1.00</td><td>0.08</td><td>14.0000</td><td>3.0000</td><td>2.0000</td><td>53.74 KB</td><td>1.00</td>
+</tr><tr><td>Nizovi</td><td>215.5 &mu;s</td><td>8.92 &mu;s</td><td>31.49 &mu;s</td><td>206.1 &mu;s</td><td>1.35</td><td>0.22</td><td>14.0000</td><td>3.0000</td><td>2.0000</td><td>53.45 KB</td><td>0.99</td>
+</tr><tr><td>BezPracenjaVeza</td><td>183.6 &mu;s</td><td>5.50 &mu;s</td><td>19.13 &mu;s</td><td>181.9 &mu;s</td><td>1.15</td><td>0.14</td><td>14.0000</td><td>3.0000</td><td>-</td><td>51.89 KB</td><td>0.97</td>
+</tr></tbody></table>
+</body>
+</html>
