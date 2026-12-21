@@ -12,6 +12,7 @@ namespace SakuraWeb.Controllers
 {
     public class AnketaController : Controller
     {
+        private const int RecommendationCapacity = 3;
         private readonly ApplicationDbContext _context;
 
         public AnketaController(ApplicationDbContext context)
@@ -394,17 +395,9 @@ namespace SakuraWeb.Controllers
         [HttpPost]
         public async Task<IActionResult> Preporuka3([FromBody] List<int> odgovorIds)
         {
-            if (odgovorIds is null)
+            if (!AreAnswerIdsValid(odgovorIds))
             {
                 return BadRequest("Odabrani odgovori nisu ispravni.");
-            }
-
-            for (int i = 0; i < odgovorIds.Count; i++)
-            {
-                if (odgovorIds[i] <= 0)
-                {
-                    return BadRequest("Odabrani odgovori nisu ispravni.");
-                }
             }
 
             long ukupnoBodova = await _context.odgovori
@@ -420,10 +413,38 @@ namespace SakuraWeb.Controllers
                     proizvod.kategorija == KategorijaProizvoda.Maska ||
                     proizvod.kategorija == KategorijaProizvoda.Ulje)
                 .ToListAsync();
+
+            var najbliziProizvodi = FindClosestProducts(proizvodi, ukupnoBodova);
+            var preporuke = CreateRecommendationList(najbliziProizvodi);
+
+            return Json(preporuke);
+        }
+
+        private static bool AreAnswerIdsValid(IReadOnlyList<int>? odgovorIds)
+        {
+            if (odgovorIds is null)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < odgovorIds.Count; i++)
+            {
+                if (odgovorIds[i] <= 0)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static (Proizvod? Sampon, Proizvod? Regenerator, Proizvod? MaskaUlje) FindClosestProducts(
+            IReadOnlyList<Proizvod> proizvodi,
+            long ukupnoBodova)
+        {
             Proizvod? sampon = null;
             Proizvod? regenerator = null;
             Proizvod? maskaUlje = null;
-
             var najmanjaRazlikaSampon = long.MaxValue;
             var najmanjaRazlikaRegenerator = long.MaxValue;
             var najmanjaRazlikaMaskaUlje = long.MaxValue;
@@ -432,48 +453,69 @@ namespace SakuraWeb.Controllers
             {
                 var razlika = Math.Abs((long)proizvod.poeniPr - ukupnoBodova);
 
-                if (proizvod.kategorija == KategorijaProizvoda.Šampon)
+                switch (proizvod.kategorija)
                 {
-                    if (razlika < najmanjaRazlikaSampon)
-                    {
-                        sampon = proizvod;
-                        najmanjaRazlikaSampon = razlika;
-                    }
-                }
-                else if (proizvod.kategorija == KategorijaProizvoda.Regenerator)
-                {
-                    if (razlika < najmanjaRazlikaRegenerator)
-                    {
-                        regenerator = proizvod;
-                        najmanjaRazlikaRegenerator = razlika;
-                    }
-                }
-                else if (proizvod.kategorija == KategorijaProizvoda.Maska ||
-                         proizvod.kategorija == KategorijaProizvoda.Ulje)
-                {
-                    if (razlika < najmanjaRazlikaMaskaUlje)
-                    {
-                        maskaUlje = proizvod;
-                        najmanjaRazlikaMaskaUlje = razlika;
-                    }
+                    case KategorijaProizvoda.Šampon:
+                        if (razlika < najmanjaRazlikaSampon)
+                        {
+                            sampon = proizvod;
+                            najmanjaRazlikaSampon = razlika;
+                        }
+                        break;
+                    case KategorijaProizvoda.Regenerator:
+                        if (razlika < najmanjaRazlikaRegenerator)
+                        {
+                            regenerator = proizvod;
+                            najmanjaRazlikaRegenerator = razlika;
+                        }
+                        break;
+                    case KategorijaProizvoda.Maska:
+                    case KategorijaProizvoda.Ulje:
+                        if (razlika < najmanjaRazlikaMaskaUlje)
+                        {
+                            maskaUlje = proizvod;
+                            najmanjaRazlikaMaskaUlje = razlika;
+                        }
+                        break;
                 }
             }
 
-            var preporuke = new List<object>(3);
-            if (sampon != null)
+            return (sampon, regenerator, maskaUlje);
+        }
+
+        private static List<object> CreateRecommendationList(
+            (Proizvod? Sampon, Proizvod? Regenerator, Proizvod? MaskaUlje) najbliziProizvodi)
+        {
+            var preporuke = new List<object>(RecommendationCapacity);
+            if (najbliziProizvodi.Sampon != null)
             {
-                preporuke.Add(new { id = sampon.id, naziv = sampon.naziv, slika = sampon.slikaPutanja });
+                preporuke.Add(new
+                {
+                    id = najbliziProizvodi.Sampon.id,
+                    naziv = najbliziProizvodi.Sampon.naziv,
+                    slika = najbliziProizvodi.Sampon.slikaPutanja
+                });
             }
-            if (regenerator != null)
+            if (najbliziProizvodi.Regenerator != null)
             {
-                preporuke.Add(new { id = regenerator.id, naziv = regenerator.naziv, slika = regenerator.slikaPutanja });
+                preporuke.Add(new
+                {
+                    id = najbliziProizvodi.Regenerator.id,
+                    naziv = najbliziProizvodi.Regenerator.naziv,
+                    slika = najbliziProizvodi.Regenerator.slikaPutanja
+                });
             }
-            if (maskaUlje != null)
+            if (najbliziProizvodi.MaskaUlje != null)
             {
-                preporuke.Add(new { id = maskaUlje.id, naziv = maskaUlje.naziv, slika = maskaUlje.slikaPutanja });
+                preporuke.Add(new
+                {
+                    id = najbliziProizvodi.MaskaUlje.id,
+                    naziv = najbliziProizvodi.MaskaUlje.naziv,
+                    slika = najbliziProizvodi.MaskaUlje.slikaPutanja
+                });
             }
 
-            return Json(preporuke);
+            return preporuke;
         }
     }
 }

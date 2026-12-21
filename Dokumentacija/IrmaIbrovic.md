@@ -75,7 +75,7 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `[unijeti hash]`
+ **Git commit hash sa implementiranim testovima:** `[740e5d7]`
 
 ### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
@@ -120,13 +120,13 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** |  | Početno stanje metode. | 415.6 μs | 309.78 KB | 15 | 43 |
-| **1. Tuning podataka i petlji (`AsNoTracking` + `SumAsync`)** |  | Bodovi se sabiraju direktno upitom bez učitavanja liste odgovora i ručne petlje. | 293.5 μs | 210.55 KB | 14 | 44 |
-| **2. Tuning logičkih izraza i alokacija liste** |  | Validacija koristi `for` petlju s ranim prekidom, a preporuke se dodaju u unaprijed alociranu listu; čitanje proizvoda koristi `AsNoTracking()`. | 251.0 μs | 115.74 KB | 15 | 42 |
-| **3. Filtriranje proizvoda prije materijalizacije** |  | EF upit učitava samo proizvode iz kategorija koje mogu biti preporučene. | 201.2 μs | 65.69 KB | 18 | 41 |
+| **0. Baseline (prije tuninga)** | f513b0b | Početno stanje metode. | 415.6 μs | 309.78 KB | 15 | 43 |
+| **1. Tuning podataka i petlji (`AsNoTracking` + `SumAsync`)** | ab840de | Bodovi se sabiraju direktno upitom bez učitavanja liste odgovora i ručne petlje. | 293.5 μs | 210.55 KB | 14 | 44 |
+| **2. Tuning logičkih izraza i alokacija liste** | 4cb8377 | Validacija koristi `for` petlju s ranim prekidom, a preporuke se dodaju u unaprijed alociranu listu; čitanje proizvoda koristi `AsNoTracking()`. | 251.0 μs | 115.74 KB | 15 | 42 |
+| **3. Filtriranje proizvoda prije materijalizacije** | fb65e55 | EF upit učitava samo proizvode iz kategorija koje mogu biti preporučene. | 201.2 μs | 65.69 KB | 18 | 41 |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
- **Git commit hash sa implementiranim promjenama:**
+ **Git commit hash sa implementiranim promjenama:** ec5a362
  **Kratka analiza (maksimalno 4 rečenice):** U benchmarku sa 100 odgovora i 103 proizvoda, vrijeme izvršavanja i alokacije memorije smanjivale su se kroz svaku fazu, uz najbolje performanse u P3. P1 je blago poboljšao i metrike kvaliteta koda, ali složenost raste, a indeks održavanja opada u P2 i naročito P3, što predstavlja kompromis između brzine i održivosti. P3 rezultat uključuje sintetičke proizvode s nevažećom kategorijom u benchmark-fixtureu, pa učinak filtriranja ne mora se prenijeti na katalog koji sadrži samo validne kategorije.
 
 ---
@@ -139,20 +139,20 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
-| **1.** | `[npr. Extract Method]` | `[npr. Stavka 4 - Preduga metoda]` | `[Izdvojen blok za validaciju u zasebnu metodu]` |
-| **2.** | `[npr. Replace Magic Number]` | `[npr. Stavka 12 - Magični brojevi]` | `[Uvedene konstante za koeficijente]` |
-| **3.** | `[...]` | `[...]` | `[...]` |
+| **1.** | Extract Method (`FindClosestProducts`, `CreateRecommendationList`) | Routine Level: **Extract a routine** | Odabir najbližih proizvoda i formiranje JSON preporuka izdvojeni su iz akcije u pomoćne rutine. |
+| **2.** | Extract boolean validation (`AreAnswerIdsValid`) | Statement Level: **Move a complex boolean expression into a well-named boolean function** | Provjera null liste i neispravnih ID-eva izdvojena je u funkciju jasnog naziva, uz očuvanje istih pravila validacije. |
+| **3.** | Replace magic number with named constant (`RecommendationCapacity`) | Data Level: **Replace a magic number with a named constant** | Kapacitet liste preporuka `3` zamijenjen je imenovanom konstantom koja opisuje broj mogućih preporuka.
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
 
 | Metrika (Code Metrics) | Poslije Code Tuninga (Faza 3) | Poslije Refaktoringa (Faza 4) | Promjena ($\Delta$) |
 | :--- | :---: | :---: | :---: |
-| **Ciklomatska kompleksnost ($V(G)$)** | `[broj]` | `[broj]` | `[npr. -4]` |
-| **Broj linija koda (LOC)** | `[broj]` | `[broj]` | `[npr. -12]` |
-| **Indeks održavanja (MI)** | `[broj]` | `[broj]` | `[npr. +15]` |
+| **Ciklomatska kompleksnost ($V(G)$)** | 18 | 5 | -13 |
+| **Broj linija koda (LOC)** | 84 | 27 | -57 |
+| **Indeks održavanja (MI)** | 41 | 58 | +17 |
 
  **Screenshot finalnog stanja Code Metrics alata:**
-  `(slika)`
+   ![Refactoring](dodatak_izvjestaju/irma_ibrovic/refactoring.png)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** `[Kako je refaktoring utjecao na čitljivost i metrike?]`
+ **Kratka analiza (maksimalno 3 rečenice):** Refaktoring P3 izdvojio je validaciju, odabir proizvoda i formiranje odgovora u jasnije dijelove te zamijenio broj `3` imenovanom konstantom. Prema Code Metrics rezultatima, ciklomatska kompleksnost je pala sa 18 na 5, LOC sa 84 na 27, a indeks održavanja porastao je sa 41 na 58, što pokazuje poboljšanje izmjerenih pokazatelja održivosti. Cilj je postignut bez namjeravane promjene ponašanja metode.
