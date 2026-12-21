@@ -5,9 +5,6 @@
 * **Tim / Grupa:** [Grupa5/Tim1]
 * **Analizirana metoda:** `AnketaController.Preporuka()` 
 
-
-> **Napomena za studente:** Popunjavajte isključivo polja označena u uglastim zagradama `[...]`. Držite se ograničenja broja rečenica - duži generički tekstovi se neće čitati niti bodovati. Svi dokazi (slike, logovi) moraju biti commitovani u repozitorij u folderu `/dodatak_izvjestaju/ime_studenta`.
-
 ---
 
 ## 0. Proširenje metode
@@ -69,7 +66,7 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 * P15 (pronađene sve tri preporuke: Šampon, Regenerator i Maska/Ulje): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27 -> 28 -> 29 -> 30
 
 ### 1.3. Diskusija kvaliteta koda
- **Kratka analiza (maksimalno 3 rečenice):** `[Dobijena McCabe ciklomatska kompleksnost od $V(G) = 15$ spada u zonu povišene kompleksnosti (između 10 i 20), što ukazuje na potrebu za pojačanom kontrolom i podjelom metode radi lakšeg održavanja. Veliki broj ugniježdenih uslovnih grananja i ponavljajuće logike za odabir proizvoda po kategorijama otežava čitljivost i zahtijeva najmanje 15 nezavisnih testnih slučajeva za postizanje potpunog obuhvata grana. Refaktorisanjem metode (izdvajanjem validacije i pretrage najboljeg proizvoda po kategoriji u zasebne pomoćne metode) značajno bi se smanjila kompleksnost i povećala testabilnost koda.]`
+ **Kratka analiza (maksimalno 3 rečenice):** Dobijena McCabe ciklomatska kompleksnost od $V(G) = 15$ spada u zonu povišene kompleksnosti (između 10 i 20), što ukazuje na potrebu za pojačanom kontrolom i podjelom metode radi lakšeg održavanja. Veliki broj ugniježdenih uslovnih grananja i ponavljajuće logike za odabir proizvoda po kategorijama otežava čitljivost i zahtijeva najmanje 15 nezavisnih testnih slučajeva za postizanje potpunog obuhvata grana. Refaktorisanjem metode (izdvajanjem validacije i pretrage najboljeg proizvoda po kategoriji u zasebne pomoćne metode) značajno bi se smanjila kompleksnost i povećala testabilnost koda.
 
 ---
 
