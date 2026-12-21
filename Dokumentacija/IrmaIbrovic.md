@@ -127,13 +127,14 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** ec5a362
+ 
  **Kratka analiza (maksimalno 4 rečenice):** U benchmarku sa 100 odgovora i 103 proizvoda, vrijeme izvršavanja i alokacije memorije smanjivale su se kroz svaku fazu, uz najbolje performanse u P3. P1 je blago poboljšao i metrike kvaliteta koda, ali složenost raste, a indeks održavanja opada u P2 i naročito P3, što predstavlja kompromis između brzine i održivosti. P3 rezultat uključuje sintetičke proizvode s nevažećom kategorijom u benchmark-fixtureu, pa učinak filtriranja ne mora se prenijeti na katalog koji sadrži samo validne kategorije.
 
 ---
 
 ## 4. Refaktoring
 
- **Finalni Git commit hash (nakon refaktoringa):** `[unijeti hash]`
+ **Finalni Git commit hash (nakon refaktoringa):** `[3447cb5]`
 
 ### 4.1. Pregled refaktoring koraka po checklisti
 
