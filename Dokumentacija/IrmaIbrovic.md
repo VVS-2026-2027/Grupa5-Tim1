@@ -113,7 +113,7 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 ## 3. Code Tuning (Optimizacija performansi)
 
- **Alat korišten za mjerenje:** `[npr. BenchmarkDotNet / Stopwatch (navesti broj iteracija)]`
+ **Alat korišten za mjerenje:** `[npr. BenchmarkDotNet]`
 
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
