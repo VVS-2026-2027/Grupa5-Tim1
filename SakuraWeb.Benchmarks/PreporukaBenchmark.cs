@@ -52,6 +52,17 @@ public class PreporukaBenchmark
                 poeniPr = 100,
                 kategorija = KategorijaProizvoda.Ulje
             });
+        context.proizvodi.AddRange(
+            Enumerable.Range(4, 100)
+                .Select(id => new Proizvod
+                {
+                    id = id,
+                    naziv = $"Nepreporučivi proizvod {id}",
+                    cijena = 10,
+                    volumen = 100,
+                    poeniPr = 50,
+                    kategorija = (KategorijaProizvoda)99
+                }));
         context.SaveChanges();
     }
 
@@ -64,21 +75,4 @@ public class PreporukaBenchmark
         return await controller.Preporuka(_odgovorIds);
     }
 
-    [Benchmark]
-    public async Task<IActionResult> Preporuka1()
-    {
-        await using var context = new ApplicationDbContext(_options);
-        var controller = new AnketaController(context);
-
-        return await controller.Preporuka1(_odgovorIds);
-    }
-
-    [Benchmark]
-    public async Task<IActionResult> Preporuka2()
-    {
-        await using var context = new ApplicationDbContext(_options);
-        var controller = new AnketaController(context);
-
-        return await controller.Preporuka2(_odgovorIds);
-    }
 }

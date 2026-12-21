@@ -113,21 +113,21 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 ## 3. Code Tuning (Optimizacija performansi)
 
- **Alat korišten za mjerenje:** `[BenchmarkDotNet]`
+ **Alat korišten za mjerenje:** `[npr. BenchmarkDotNet / Stopwatch (navesti broj iteracija)]`
 
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** |  | Početna metoda učitava odgovore u listu i sabira bodove petljom. | 158.38 μs | 143.89 KB | 15 | 43 |
-| **1. Tuning podataka i petlji (`AsNoTracking` + `SumAsync`)** |  | Bodovi se sabiraju direktno upitom bez učitavanja liste odgovora i ručne petlje. | 82.39 μs | 46.79 KB | 14 | 44 |
-| **2. Tuning logičkih izraza, trackinga i alokacija (.NET)** |  | Validacija koristi `for` petlju s ranim prekidom umjesto LINQ `Any()`, a proizvodi se čitaju bez trackinga i preporuke se dodaju u unaprijed alociranu listu bez null elemenata. | 78.92 μs | 44.94 KB | 15 | 42 |
-| **3. [Naziv tehnike 3]** |  | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **0. Baseline (prije tuninga)** | `[hash]` | Početno stanje metode | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **1. [Naziv tehnike 1]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
- **Git commit hash sa implementiranim promjenama:**
- **Kratka analiza (maksimalno 4 rečenice):** U benchmarku sa 100 odgovora, P1 je smanjio vrijeme sa 158.38 μs na 82.39 μs i memoriju sa 143.89 KB na 46.79 KB u odnosu na baseline. P2 je dodatno smanjio vrijeme na 78.92 μs, a alokacije na 44.94 KB. McCabeova složenost/MI su 15/42 za P2, u poređenju sa 14/44 za P1. Rezultati su za EF Core InMemory benchmark i ovaj konkretan ulaz.
+ **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
+ **Kratka analiza (maksimalno 4 rečenice):** `[Prokomentarisati utjecaj tuninga na brzinu/memoriju i objasniti zašto je došlo do promjene McCabe metrike i Indeksa održavanja.]`
 
 ---
 
