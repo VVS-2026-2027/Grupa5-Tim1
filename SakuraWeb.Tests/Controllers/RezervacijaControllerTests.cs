@@ -823,7 +823,7 @@ public class RezervacijaControllerTests
         Assert.Contains("11:00", slots);
         Assert.Contains("11:30", slots);
     }
-
+    // MC/DC, Branch & Condition coverage (D2 = false, D3 = true): aktivan filter po frizeru koji se poklapa vraća termin
     [Fact]
     public async Task ZauzetiTermini_MatchingFrizer_ReturnsReservationSlot()
     {
