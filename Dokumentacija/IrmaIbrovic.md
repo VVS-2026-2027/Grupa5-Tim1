@@ -120,14 +120,14 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** | `[hash]` | Početno stanje metode | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **1. [Naziv tehnike 1]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **0. Baseline (prije tuninga)** |  | Početno stanje metode. | 415.6 μs | 309.78 KB | 15 | 43 |
+| **1. Tuning podataka i petlji (`AsNoTracking` + `SumAsync`)** |  | Bodovi se sabiraju direktno upitom bez učitavanja liste odgovora i ručne petlje. | 293.5 μs | 210.55 KB | 14 | 44 |
+| **2. Tuning logičkih izraza i alokacija liste** |  | Validacija koristi `for` petlju s ranim prekidom, a preporuke se dodaju u unaprijed alociranu listu; čitanje proizvoda koristi `AsNoTracking()`. | 251.0 μs | 115.74 KB | 15 | 42 |
+| **3. Filtriranje proizvoda prije materijalizacije** |  | EF upit učitava samo proizvode iz kategorija koje mogu biti preporučene. | 201.2 μs | 65.69 KB | 18 | 41 |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
- **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
- **Kratka analiza (maksimalno 4 rečenice):** `[Prokomentarisati utjecaj tuninga na brzinu/memoriju i objasniti zašto je došlo do promjene McCabe metrike i Indeksa održavanja.]`
+ **Git commit hash sa implementiranim promjenama:**
+ **Kratka analiza (maksimalno 4 rečenice):** U benchmarku sa 100 odgovora i 103 proizvoda, vrijeme izvršavanja i alokacije memorije smanjivale su se kroz svaku fazu, uz najbolje performanse u P3. P1 je blago poboljšao i metrike kvaliteta koda, ali složenost raste, a indeks održavanja opada u P2 i naročito P3, što predstavlja kompromis između brzine i održivosti. P3 rezultat uključuje sintetičke proizvode s nevažećom kategorijom u benchmark-fixtureu, pa učinak filtriranja ne mora se prenijeti na katalog koji sadrži samo validne kategorije.
 
 ---
 
