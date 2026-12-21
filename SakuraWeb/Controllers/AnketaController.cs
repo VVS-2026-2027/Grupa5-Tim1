@@ -310,5 +310,88 @@ namespace SakuraWeb.Controllers
 
             return Json(preporuke);
         }
+
+        [HttpPost]
+        public async Task<IActionResult> Preporuka2([FromBody] List<int> odgovorIds)
+        {
+            if (odgovorIds is null)
+            {
+                return BadRequest("Odabrani odgovori nisu ispravni.");
+            }
+
+            // Short-circuit validation without LINQ Any() allocation.
+            for (int i = 0; i < odgovorIds.Count; i++)
+            {
+                if (odgovorIds[i] <= 0)
+                {
+                    return BadRequest("Odabrani odgovori nisu ispravni.");
+                }
+            }
+
+            // From Preporuka1.
+            long ukupnoBodova = await _context.odgovori
+                .AsNoTracking()
+                .Where(odgovor => odgovorIds.Contains(odgovor.id))
+                .SumAsync(odgovor => (long)odgovor.poeni);
+
+            var proizvodi = await _context.proizvodi
+                .AsNoTracking()
+                .ToListAsync();
+            Proizvod? sampon = null;
+            Proizvod? regenerator = null;
+            Proizvod? maskaUlje = null;
+
+            var najmanjaRazlikaSampon = long.MaxValue;
+            var najmanjaRazlikaRegenerator = long.MaxValue;
+            var najmanjaRazlikaMaskaUlje = long.MaxValue;
+
+            foreach (var proizvod in proizvodi)
+            {
+                var razlika = Math.Abs((long)proizvod.poeniPr - ukupnoBodova);
+
+                if (proizvod.kategorija == KategorijaProizvoda.Šampon)
+                {
+                    if (razlika < najmanjaRazlikaSampon)
+                    {
+                        sampon = proizvod;
+                        najmanjaRazlikaSampon = razlika;
+                    }
+                }
+                else if (proizvod.kategorija == KategorijaProizvoda.Regenerator)
+                {
+                    if (razlika < najmanjaRazlikaRegenerator)
+                    {
+                        regenerator = proizvod;
+                        najmanjaRazlikaRegenerator = razlika;
+                    }
+                }
+                else if (proizvod.kategorija == KategorijaProizvoda.Maska ||
+                         proizvod.kategorija == KategorijaProizvoda.Ulje)
+                {
+                    if (razlika < najmanjaRazlikaMaskaUlje)
+                    {
+                        maskaUlje = proizvod;
+                        najmanjaRazlikaMaskaUlje = razlika;
+                    }
+                }
+            }
+
+            // Pre-allocated list without null items or LINQ Where().
+            var preporuke = new List<object>(3);
+            if (sampon != null)
+            {
+                preporuke.Add(new { id = sampon.id, naziv = sampon.naziv, slika = sampon.slikaPutanja });
+            }
+            if (regenerator != null)
+            {
+                preporuke.Add(new { id = regenerator.id, naziv = regenerator.naziv, slika = regenerator.slikaPutanja });
+            }
+            if (maskaUlje != null)
+            {
+                preporuke.Add(new { id = maskaUlje.id, naziv = maskaUlje.naziv, slika = maskaUlje.slikaPutanja });
+            }
+
+            return Json(preporuke);
+        }
     }
 }

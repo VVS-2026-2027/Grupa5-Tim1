@@ -120,14 +120,14 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** |  | Početna metoda učitava odgovore u listu i sabira bodove petljom. | 158.82 μs | 143.89 KB | 15 | 43 |
-| **1. Optimizacija pristupa podacima (`AsNoTracking` + `SumAsync`)** |  | Zbir bodova računa se direktno upitom, bez materijalizacije liste odgovora i ručne petlje. | 82.85 μs | 47.11 KB | 14 | 44 |
-| **2. [Naziv tehnike 2]** |  | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **0. Baseline (prije tuninga)** |  | Početna metoda učitava odgovore u listu i sabira bodove petljom. | 158.38 μs | 143.89 KB | 15 | 43 |
+| **1. Tuning podataka i petlji (`AsNoTracking` + `SumAsync`)** |  | Bodovi se sabiraju direktno upitom bez učitavanja liste odgovora i ručne petlje. | 82.39 μs | 46.79 KB | 14 | 44 |
+| **2. Tuning logičkih izraza, trackinga i alokacija (.NET)** |  | Validacija koristi `for` petlju s ranim prekidom umjesto LINQ `Any()`, a proizvodi se čitaju bez trackinga i preporuke se dodaju u unaprijed alociranu listu bez null elemenata. | 78.92 μs | 44.94 KB | 15 | 42 |
 | **3. [Naziv tehnike 3]** |  | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:**
- **Kratka analiza (maksimalno 4 rečenice):** U benchmarku sa 100 odgovora, P1 je smanjio prosječno vrijeme sa 158.82 μs na 82.85 μs, a alociranu memoriju sa 143.89 KB na 47.11 KB. McCabeova složenost se smanjila sa 15 na 14 jer je uklonjena petlja za sabiranje odgovora, dok se indeks održavanja povećao sa 43 na 44. Rezultati su za EF Core InMemory benchmark i ovaj konkretan ulaz.
+ **Kratka analiza (maksimalno 4 rečenice):** U benchmarku sa 100 odgovora, P1 je smanjio vrijeme sa 158.38 μs na 82.39 μs i memoriju sa 143.89 KB na 46.79 KB u odnosu na baseline. P2 je dodatno smanjio vrijeme na 78.92 μs, a alokacije na 44.94 KB. McCabeova složenost/MI su 15/42 za P2, u poređenju sa 14/44 za P1. Rezultati su za EF Core InMemory benchmark i ovaj konkretan ulaz.
 
 ---
 
