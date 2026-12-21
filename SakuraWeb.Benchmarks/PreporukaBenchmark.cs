@@ -92,4 +92,13 @@ public class PreporukaBenchmark
 
         return await controller.Preporuka2(_odgovorIds);
     }
+
+    [Benchmark]
+    public async Task<IActionResult> Preporuka3()
+    {
+        await using var context = new ApplicationDbContext(_options);
+        var controller = new AnketaController(context);
+
+        return await controller.Preporuka3(_odgovorIds);
+    }
 }
