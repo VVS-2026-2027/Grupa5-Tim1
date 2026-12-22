@@ -12,6 +12,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity.UI.Services;
+using System.Text;
+using System.Runtime.InteropServices.Swift;
 
 namespace SakuraWeb.Controllers
 {
@@ -21,11 +23,29 @@ namespace SakuraWeb.Controllers
         private readonly UserManager<Korisnik> _userManager;
         private readonly IEmailSender _emailSender;
 
+        private readonly List<string> LakeSifre;
+
+        private List<string> InitLakeSifre(string SifreFile)
+        {
+            var LakeSifre = new List<string>();
+            const Int32 BufferSize = 128;
+            using (var fileStream = System.IO.File.OpenRead(SifreFile))
+            using (var streamReader = new StreamReader(fileStream, Encoding.UTF8, true, BufferSize)) {
+                String line;
+                while ((line = streamReader.ReadLine()) != null)
+                {
+                    LakeSifre.Add(line);
+                }
+            }
+            return LakeSifre;
+        }
+
         public RacunController(ApplicationDbContext context, UserManager<Korisnik> userManager, IEmailSender emailSender)
         {
             _context = context;
             _userManager = userManager;
             _emailSender = emailSender;
+            LakeSifre = InitLakeSifre("../Properties/Pwdb_top-100000.txt");
         }
 
         // GET: Racun
@@ -71,6 +91,20 @@ namespace SakuraWeb.Controllers
         {
             if (ModelState.IsValid)
             {
+                // Provjera da li je šifra jednostavna
+                foreach(string LakaSifra in LakeSifre)
+                {
+                    if(korisnik.lozinka==LakaSifra)
+                    {
+                        ModelState.AddModelError(
+                            "lozinka",
+                            "Šifra je previše jednostavna. Odaberite drugu šifru."
+                        );
+
+                        return View(korisnik);
+                    }
+                }
+
                 // Sync custom fields to IdentityUser fields
                 korisnik.UserName = korisnik.korisnickoIme;
                 korisnik.Email = korisnik.emailAdresa;
