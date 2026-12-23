@@ -97,7 +97,15 @@ Testovi: `SakuraWeb.Tests/Controllers/RezervacijaControllerTests.cs` (xUnit, EF 
 | `ReservationBeforeDate_ReturnsEmptySet` | T | F | T | F | – | F |
 | `ReservationAtNextDay_ReturnsEmptySet` | T | F | T | T | F | F |
 
-Parovi nezavisnosti (isti ostali uslovi, ishod se mijenja samo zbog promjene tog uslova): **A** = `MatchingFrizer` / `Cancelled`; **B** = `NullFrizer` / `DifferentFrizer` (C je `false` u oba); **C** = `MatchingFrizer` / `DifferentFrizer` (B je `false` u oba); **D** = `MatchingFrizer` / `BeforeDate`; **E** = `MatchingFrizer` / `AtNextDay`.
+Parovi nezavisnosti (isti ostali uslovi, ishod se mijenja samo zbog promjene tog uslova): 
+
+| Uslov | Par testova (ishod `true` / `false`) | Napomena |
+| :---: | :--- | :--- |
+| **A** | `MatchingFrizer` / `Cancelled` | Isti ostali uslovi; mijenja se samo `!otkazana` |
+| **B** | `NullFrizer` / `DifferentFrizer` | C je `false` u oba testa |
+| **C** | `MatchingFrizer` / `DifferentFrizer` | B je `false` u oba testa |
+| **D** | `MatchingFrizer` / `BeforeDate` | Isti ostali uslovi; mijenja se samo `datum >= pocetakDana` |
+| **E** | `MatchingFrizer` / `AtNextDay` | Isti ostali uslovi; mijenja se samo `datum < krajDana` |
 
 ### 2.2. Dizajnirani testni slučajevi (Pregled)
 
@@ -156,16 +164,21 @@ Ostala opterećenja (Mean / Allocated):
 **Dokazi:**
 
 ![BenchmarkDotNet](dodatak_izvjestaju/amela_obhodas/tuning_benchmark_rezultati.png)
-![Tuning 1 metrike](dodatak_izvjestaju/amela_obhodas/tuning1_code_metrics.png)
-![Tuning 2 metrike](dodatak_izvjestaju/amela_obhodas/tuning2_code_metrics.png)
-![Tuning 3 metrike](dodatak_izvjestaju/amela_obhodas/tuning3_code_metrics.png)
+*Slika 1: Rezultati BenchmarkDotNet mjerenja vremena izvršavanja i alocirane memorije za sve faze (10 / 100 / 1000 rezervacija).*
 
-*Ograničenja:* InMemory baza ne generiše SQL (dobit projekcije ovdje se vidi samo kroz manje alocirane memorije i izostanak change trackinga), mjerenje je na jednom računaru, a konfiguracije s manjim N (npr. Tuning 1 pri 100 rez., N = 22) statistički su manje pouzdane.
+![Tuning 1 metrike](dodatak_izvjestaju/amela_obhodas/tuning1_code_metrics.png)
+*Slika 2: Code Metrics za `ZauzetiTermini1` (projekcija kolona pomoću `Select` umjesto `Include`) — $V(G)=7$, MI=54.*
+
+![Tuning 2 metrike](dodatak_izvjestaju/amela_obhodas/tuning2_code_metrics.png)
+*Slika 3: Code Metrics za `ZauzetiTermini2` (`HashSet<TimeSpan>` i odloženo formatiranje stringova) — $V(G)=7$, MI=52.*
+
+![Tuning 3 metrike](dodatak_izvjestaju/amela_obhodas/tuning3_code_metrics.png)
+*Slika 4: Code Metrics za `ZauzetiTermini3` (inkrementalno pomjeranje intervala od 30 min) — $V(G)=7$, MI=52.*
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** `ae0bb19`
 
- **Kratka analiza (maksimalno 4 rečenice):** Pri 1000 rezervacija vrijeme je smanjeno za 28,03% (2470,65 → 1778,01 µs), a alocirana memorija za 18 % (1556,88 → 1280,88 KB), dok pri 10 rezervacija dominira fiksni overhead pa razlike nisu značajne. McCabe ostaje 7 jer nijedna tehnika nije mijenjala kontrolni tok (nema novih `if`, petlji ni logičkih operatora). MI pada sa 54 na 52 nakon Tuninga 2 zato što završni `.Select(...).ToHashSet()` i dodatne deklaracije povećavaju broj izvršnih linija (14 → 17) i Halsteadov volumen. Code tuning tako donosi ubrzanje na uštrb blago lošije održivosti, što motivira refaktoring.
+ **Kratka analiza (maksimalno 4 rečenice):** Pri 1000 rezervacija vrijeme je smanjeno za 28,03% (2470,65 → 1778,01 µs), a alocirana memorija za 18 % (1556,88 → 1280,88 KB), dok pri 10 rezervacija dominira fiksni overhead pa razlike nisu značajne. McCabe ostaje 7 jer nijedna tehnika nije mijenjala kontrolni tok (nema novih `if`, petlji ni logičkih operatora). MI pada sa 54 na 52 nakon Tuninga 2 zato što završni `.Select(...).ToHashSet()` i dodatne deklaracije povećavaju broj izvršnih linija (14 → 17) i Halsteadov volumen. Optimizacija je skratila vrijeme izvršavanja, ali je blago narušila održivost koda, što opravdava naknadni refaktoring.
 
 ---
 
