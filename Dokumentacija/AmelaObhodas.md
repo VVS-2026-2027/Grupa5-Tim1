@@ -29,22 +29,22 @@ Proširenje nije bilo potrebno: metoda `ZauzetiTermini` ima ciklomatsku kompleks
 ### 1.2. Kontrolni graf i IDE Code Metrics
 * **Kontrolni graf (CFG):**
 
-  ![CFG](../dodatak_izvjestaju/amela_obhodas/cfg_zauzetitermini.png)
+  ![CFG](dodatak_izvjestaju/amela_obhodas/cfg_zauzetitermini.png)
 
 * **Screenshot IDE Code Metrics alata:**
 
-  ![Code Metrics baseline](../dodatak_izvjestaju/amela_obhodas/code_metrics.png)
+  ![Code Metrics baseline](dodatak_izvjestaju/amela_obhodas/code_metrics.png)
 
 * **Kod metode (baseline):**
 
-  ![Kod 1](../dodatak_izvjestaju/amela_obhodas/zauzeti_termini1%20(1).png)
-  ![Kod 2](../dodatak_izvjestaju/amela_obhodas/zauzeti_termini2%20(1).png)
+  ![Kod 1](dodatak_izvjestaju/amela_obhodas/zauzeti_termini1%20(1).png)
+  ![Kod 2](dodatak_izvjestaju/amela_obhodas/zauzeti_termini2%20(1).png)
 
 * **Testovi prije izmjena (119/119):**
 
-  ![Testovi početno](../dodatak_izvjestaju/amela_obhodas/testovi_pocetno%20(1).png)
+  ![Testovi početno](dodatak_izvjestaju/amela_obhodas/testovi_pocetno%20(1).png)
 
-* **Raspisane putanje u kontrolom grafu:**
+* **Raspisane putanje u kontrolnom grafu:**
 
 Oznake odluka: **D1** `!r.otkazana`, **D2** `frizerId == null \|\| r.frizerId == frizerId` (lijeva strana), **D3** poklapanje frizera (desna strana), **D4** datum u granicama dana (`>= pocetakDana`, zatim `< krajDana`), **D5** `foreach` (ima li još rezervacija), **D6** `for` (ima li još termina). Predikat u `Where` nije samostalna odluka, pa se broje samo četiri logička operatora (`&&`×3, `\|\|`×1) i dvije petlje: $D = 6$.
 
@@ -68,7 +68,7 @@ Oznake odluka: **D1** `!r.otkazana`, **D2** `frizerId == null \|\| r.frizerId ==
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `3f3572e` (white-box testovi) i cc2c551 (TC-11)
+ **Git commit hash sa implementiranim testovima:** `3f3572e` (white-box testovi) i `cc2c551` (TC-11)
  
 Testovi: `SakuraWeb.Tests/Controllers/RezervacijaControllerTests.cs` (xUnit, EF Core InMemory, `Mock.Of<IEmailSender>()`). Prije svakog testa u komentaru je naznačena white-box metoda i specifičan slučaj.
 
@@ -118,11 +118,11 @@ Parovi nezavisnosti (isti ostali uslovi, ishod se mijenja samo zbog promjene tog
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
 
-  ![Terminal: testovi klase RezervacijaControllerTests (17/17)](../dodatak_izvjestaju/amela_obhodas/white_box_testovi_prolaze.png)
-  ![Test Explorer](../dodatak_izvjestaju/amela_obhodas/zauzeti_termini_testovi_prolaze.png)
-  ![Coverage](../dodatak_izvjestaju/amela_obhodas/coverage_rezervacije.png)
-  ![Code Metrics testne klase (TC-11)](../dodatak_izvjestaju/amela_obhodas/code_metrics_testovi_mcdc.png)
-  ![Terminal: svi testovi u rješenju (141/141)](../dodatak_izvjestaju/amela_obhodas/testovi_svi.png)
+  ![Terminal: testovi klase RezervacijaControllerTests (17/17)](dodatak_izvjestaju/amela_obhodas/white_box_testovi_prolaze.png)
+  ![Test Explorer](dodatak_izvjestaju/amela_obhodas/zauzeti_termini_testovi_prolaze.png)
+  ![Coverage](dodatak_izvjestaju/amela_obhodas/coverage_rezervacije.png)
+  ![Code Metrics testne klase (TC-11)](dodatak_izvjestaju/amela_obhodas/code_metrics_testovi_mcdc.png)
+  ![Terminal: svi testovi u rješenju (141/141)](dodatak_izvjestaju/amela_obhodas/testovi_svi.png)
 
  
 Rezultat: svi testovi u `RezervacijaControllerTests` prolaze (17/17; 141/141 na nivou rješenja), od čega se 11 odnosi direktno na `ZauzetiTermini`. Za metodu `ZauzetiTermini` ReportGenerator prikazuje 100 % pokrivenosti linija i grana. ReportGenerator navodi kompleksnost 4 (lambda izraz u LINQ filteru ne prevodi se u uslovne skokove), pa je mjerodavna vrijednost 7 iz Code Metrics; 100 % grana odnosi se samo na grane vidljive u prevedenom kodu, a kombinacije uslova u filteru pokrivene su gore opisanom MC/DC matricom.
@@ -155,17 +155,17 @@ Ostala opterećenja (Mean / Allocated):
 
 **Dokazi:**
 
-![BenchmarkDotNet](../dodatak_izvjestaju/amela_obhodas/tuning_benchmark_rezultati.png)
-![Tuning 1 metrike](../dodatak_izvjestaju/amela_obhodas/tuning1_code_metrics.png)
-![Tuning 2 metrike](../dodatak_izvjestaju/amela_obhodas/tuning2_code_metrics.png)
-![Tuning 3 metrike](../dodatak_izvjestaju/amela_obhodas/tuning3_code_metrics.png)
+![BenchmarkDotNet](dodatak_izvjestaju/amela_obhodas/tuning_benchmark_rezultati.png)
+![Tuning 1 metrike](dodatak_izvjestaju/amela_obhodas/tuning1_code_metrics.png)
+![Tuning 2 metrike](dodatak_izvjestaju/amela_obhodas/tuning2_code_metrics.png)
+![Tuning 3 metrike](dodatak_izvjestaju/amela_obhodas/tuning3_code_metrics.png)
 
 *Ograničenja:* InMemory baza ne generiše SQL (dobit projekcije ovdje se vidi samo kroz manje alocirane memorije i izostanak change trackinga), mjerenje je na jednom računaru, a konfiguracije s manjim N (npr. Tuning 1 pri 100 rez., N = 22) statistički su manje pouzdane.
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** `ae0bb19`
 
- **Kratka analiza (maksimalno 4 rečenice):** Pri 1000 rezervacija vrijeme je smanjeno za 27 % (2470,65 → 1778,01 µs), a alocirana memorija za 18 % (1556,88 → 1280,88 KB), dok pri 10 rezervacija dominira fiksni overhead pa razlike nisu značajne. McCabe ostaje 7 jer nijedna tehnika nije mijenjala kontrolni tok (nema novih `if`, petlji ni logičkih operatora). MI pada sa 54 na 52 nakon Tuninga 2 zato što završni `.Select(...).ToHashSet()` i dodatne deklaracije povećavaju broj izvršnih linija (14 → 17) i Halsteadov volumen. Code tuning tako donosi ubrzanje na uštrb blago lošije održivosti, što motivira refaktoring.
+ **Kratka analiza (maksimalno 4 rečenice):** Pri 1000 rezervacija vrijeme je smanjeno za 28,03% (2470,65 → 1778,01 µs), a alocirana memorija za 18 % (1556,88 → 1280,88 KB), dok pri 10 rezervacija dominira fiksni overhead pa razlike nisu značajne. McCabe ostaje 7 jer nijedna tehnika nije mijenjala kontrolni tok (nema novih `if`, petlji ni logičkih operatora). MI pada sa 54 na 52 nakon Tuninga 2 zato što završni `.Select(...).ToHashSet()` i dodatne deklaracije povećavaju broj izvršnih linija (14 → 17) i Halsteadov volumen. Code tuning tako donosi ubrzanje na uštrb blago lošije održivosti, što motivira refaktoring.
 
 ---
 
@@ -198,9 +198,9 @@ Na nivou klase `RezervacijaController`: CC 55 → 56, MI 57 → 58, LOC 444 → 
 
  **Screenshotovi stanja Code Metrics alata:**
 
-  ![Poslije tuninga](../dodatak_izvjestaju/amela_obhodas/refaktoring_0_poslije_tuninga.png)
-  ![Poslije koraka 1](../dodatak_izvjestaju/amela_obhodas/refaktoring_1_medukorak.png)
-  ![Finalno stanje](../dodatak_izvjestaju/amela_obhodas/refaktoring_2_zavrsno.png)
+  ![Poslije tuninga](dodatak_izvjestaju/amela_obhodas/refaktoring_0_poslije_tuninga.png)
+  ![Poslije koraka 1](dodatak_izvjestaju/amela_obhodas/refaktoring_1_medukorak.png)
+  ![Finalno stanje](dodatak_izvjestaju/amela_obhodas/refaktoring_2_zavrsno.png)
 
 ### 4.3. Zaključak o refaktoringu
  **Kratka analiza (maksimalno 3 rečenice):** Izdvajanjem algoritma preračunavanja iz metode koja pristupa bazi $V(G)$ metode `ZauzetiTermini` pao je sa 7 na 5, a MI porastao sa 52 na 57, uz kraću metodu (42 → 32 linije) i novu metodu s MI = 64 koja ne zavisi od baze. Zbirne metrike klase blago rastu (CC 55 → 56), jer dekompozicija ne uklanja uslove grananja, već ih raspoređuje na manje cjeline sa 5 i 3 putanje umjesto 7. Rezultat je čitljiviji, modularniji i lakše testabilan kod uz potpuno očuvano ponašanje.
