@@ -23,17 +23,52 @@ Ciklomatska kompleksnost je 6, zato sam proširio metodu s funkcionalnosti da pr
 
 | Metrika | Ručni proračun | Rezultat IDE alata (Code Metrics) | Napomena / Razlika |
 | :--- | :---: | :---: | :--- |
-| **Ciklomatska kompleksnost ($V(G)$)** | `[broj]` | `[broj]` | `[npr. Identično / Razlika zbog...]` |
-| **Broj linija koda (LOC)** | - | `[broj]` | - |
-| **Indeks održavanja (MI)** | - | `[broj]` | - |
-| **Dubina nasljeđivanja / Coupling** | - | `[broj]` | - |
+| **Ciklomatska kompleksnost ($V(G)$)** | `[8]` | `[8]` | `[Identično]` |
+| **Broj linija koda (LOC)** | - | `[24]` | - |
+| **Indeks održavanja (MI)** | - | `[49]` | - |
+| **Dubina nasljeđivanja / Coupling** | - | `[0]` | - |
 
 ### 1.2. Kontrolni graf i IDE Code Metrics
 * **Rukom nacrtan kontrolni graf (CFG):** 
-  *(slika)*
+  ![Kontrolni graf](dodatak_izvjestaju/zlatan_ljutika/McCabe_graf.jpg)
 * **Screenshot IDE Code Metrics alata:**
-  *(slika)*
+  ![CodeMetricSS](dodatak_izvjestaju/zlatan_ljutika/CodeMetricSS.png)
 * **Raspisane putanje u kontrolom grafu:** *(Iz nacrtanog kontrolnog grafa raspisati sve moguće putanje izvršenja koda na osnovu kojih će u nastavku biti kreirani testni slučajevi)*
+<!--
+P1 (): 1 -> KRAJ
+
+P2 (): 1 -> 2 -> (3 -> 4) -> 5 -> KRAJ
+
+P4 (): 1 -> 2 -> (3 -> 4) -> 6 -> 7 -> 8 -> 12 -> 13 -> 15 -> 16 -> 17 -> KRAJ
+
+P5 (): 1 -> 2 -> (3 -> 4) -> 6 -> 7 -> 8 -> 12 -> 13 -> 15 -> 16 -> KRAJ
+
+P4 (): 1 -> 2 -> (3 -> 4) -> 6 -> 7 -> 8 -> 12 -> 13 -> 14 -> 15 -> 16 -> 17 -> KRAJ
+
+P5 (): 1 -> 2 -> (3 -> 4) -> 6 -> 7 -> 8 -> 12 -> 13 -> 14 -> 15 -> 16 -> KRAJ
+
+P6 (): 1 -> 2 -> (3 -> 4) -> 6 -> 7 -> 8 -> 12 -> 13 -> 15 -> 16 ->
+-->
+P1 (Model nije validan): 1 -> kraj
+
+P2 (Šifra je prejednostavna): 1 -> 2 -> (3 -> 4) -> 5 -> kraj
+
+P3 (Kreiranje korisnika je prošlo neuspješno): 1-> 2 -> 3 -> 6 -> 7 -> 8 -> 9 -> (10 -> 11) -> kraj
+
+P4 (): 1-> 2 -> 3 -> 6 -> 7 -> 8 -> 12 -> 14 -> 15 -> 16 -> kraj
+
+P5 (): 1-> 2 -> 3 -> 6 -> 7 -> 8 -> 12 -> 14 -> 15 -> 16 -> 17 -> kraj
+
+P6 (): 1-> 2 -> 3 -> 6 -> 7 -> 8 -> 12 -> 15 -> 16 -> kraj
+
+P7 (): 1-> 2 -> 3 -> 6 -> 7 -> 8 -> 12 -> 15 -> 16 -> 17 -> kraj
+
+
+
+
+
+
+P4 (): 1 -> 2 -> (3 -> 4) -> 6 -> 7 -> 8 -> 9
 
 ### 1.3. Diskusija kvaliteta koda
  **Kratka analiza (maksimalno 3 rečenice):** `[Ovdje objasniti šta dobijene vrijednosti govore o održivosti i testabilnosti metode.]`
