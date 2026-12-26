@@ -18,14 +18,12 @@ public class PreporukaBenchmark
         _options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(databaseName)
             .Options;
-        _odgovorIds = new List<int> { 1, 2, 3, 4 };
+        _odgovorIds = Enumerable.Range(1, 100).ToList();
 
         using var context = new ApplicationDbContext(_options);
         context.odgovori.AddRange(
-            new Odgovor { id = 1, poeni = 1 },
-            new Odgovor { id = 2, poeni = 2 },
-            new Odgovor { id = 3, poeni = 3 },
-            new Odgovor { id = 4, poeni = 1 });
+            Enumerable.Range(1, 100)
+                .Select(id => new Odgovor { id = id, poeni = 1 }));
         context.proizvodi.AddRange(
             new Proizvod
             {
@@ -33,7 +31,7 @@ public class PreporukaBenchmark
                 naziv = "Benchmark Šampon",
                 cijena = 10,
                 volumen = 250,
-                poeniPr = 7,
+                poeniPr = 100,
                 kategorija = KategorijaProizvoda.Šampon
             },
             new Proizvod
@@ -42,7 +40,7 @@ public class PreporukaBenchmark
                 naziv = "Benchmark Regenerator",
                 cijena = 10,
                 volumen = 250,
-                poeniPr = 7,
+                poeniPr = 100,
                 kategorija = KategorijaProizvoda.Regenerator
             },
             new Proizvod
@@ -51,9 +49,20 @@ public class PreporukaBenchmark
                 naziv = "Benchmark Ulje",
                 cijena = 10,
                 volumen = 100,
-                poeniPr = 7,
+                poeniPr = 100,
                 kategorija = KategorijaProizvoda.Ulje
             });
+        context.proizvodi.AddRange(
+            Enumerable.Range(4, 100)
+                .Select(id => new Proizvod
+                {
+                    id = id,
+                    naziv = $"Nepreporučivi proizvod {id}",
+                    cijena = 10,
+                    volumen = 100,
+                    poeniPr = 50,
+                    kategorija = (KategorijaProizvoda)99
+                }));
         context.SaveChanges();
     }
 

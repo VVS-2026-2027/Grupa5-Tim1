@@ -66,7 +66,7 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 * P15 (pronađene sve tri preporuke: Šampon, Regenerator i Maska/Ulje): 1 -> 2 -> 4 -> 5 -> 6 -> 5 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 20 -> 8 -> 9 -> 10 -> 13 -> 14 -> 15 -> 20 -> 8 -> 9 -> 10 -> 13 -> 16 -> 18 -> 19 -> 20 -> 8 -> 21 -> 22 -> 23 -> 24 -> 25 -> 26 -> 27 -> 28 -> 29 -> 30
 
 ### 1.3. Diskusija kvaliteta koda
- **Kratka analiza (maksimalno 3 rečenice):** `[Dobijena McCabe ciklomatska kompleksnost od $V(G) = 15$ spada u zonu povišene kompleksnosti (između 10 i 20), što ukazuje na potrebu za pojačanom kontrolom i podjelom metode radi lakšeg održavanja. Veliki broj ugniježdenih uslovnih grananja i ponavljajuće logike za odabir proizvoda po kategorijama otežava čitljivost i zahtijeva najmanje 15 nezavisnih testnih slučajeva za postizanje potpunog obuhvata grana. Refaktorisanjem metode (izdvajanjem validacije i pretrage najboljeg proizvoda po kategoriji u zasebne pomoćne metode) značajno bi se smanjila kompleksnost i povećala testabilnost koda.]`
+ **Kratka analiza (maksimalno 3 rečenice):** Dobijena McCabe ciklomatska kompleksnost od $V(G) = 15$ spada u zonu povišene kompleksnosti (između 10 i 20), što ukazuje na potrebu za pojačanom kontrolom i podjelom metode radi lakšeg održavanja. Veliki broj ugniježdenih uslovnih grananja i ponavljajuće logike za odabir proizvoda po kategorijama otežava čitljivost i zahtijeva najmanje 15 nezavisnih testnih slučajeva za postizanje potpunog obuhvata grana. Refaktorisanjem metode (izdvajanjem validacije i pretrage najboljeg proizvoda po kategoriji u zasebne pomoćne metode) značajno bi se smanjila kompleksnost i povećala testabilnost koda.
 
 ---
 
@@ -110,46 +110,47 @@ Metoda Preporuka je proširena tako da prvo provjerava da li su poslani odgovori
 
 ## 3. Code Tuning (Optimizacija performansi)
 
- **Alat korišten za mjerenje:** `[npr. BenchmarkDotNet / Stopwatch (navesti broj iteracija)]`
+ **Alat korišten za mjerenje:** `[BenchmarkDotNet]`
 
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** | `[f6efcb6]` | Početno stanje metode `Preporuka` | `[119.19 μs]` | `[41 KB]` | `[15]` | `[43]` |
-| **1. Zamjena LINQ Any i EF Core change tracking** | `[1004435]` | `Validacija ID-eva koristi for petlju umjesto Any(), a read-only upiti koriste AsNoTracking().` | `[90.49 μs]` | `[37.63 KB]` | `[16]` | `[42]` |
-| **2. Switch / izbjegavanje nepotrebnog računanja** | `[2a3d5b6]` | `Preporuka2 koristi switch po kategoriji i računa razliku bodova samo za podržane kategorije.` | `[91.65 μs]` | `[37.63 KB]` | `[16]` | `[41]` |
-| **3. Smanjenje alokacija pri formiranju rezultata** | `[6ea83d5]` | `Preporuka3 unaprijed alocira listu kapaciteta tri i dodaje samo pronađene preporuke, bez privremenih null elemenata i LINQ Where.` | `[97.93 μs]` | `[37.87 KB]` | `[16]` | `[40]` |
+| **0. Baseline (prije tuninga)** | f513b0b | Početno stanje metode. | 415.6 μs | 309.78 KB | 15 | 43 |
+| **1. Tuning podataka i petlji (`AsNoTracking` + `SumAsync`)** | ab840de | Bodovi se sabiraju direktno upitom bez učitavanja liste odgovora i ručne petlje. | 293.5 μs | 210.55 KB | 14 | 44 |
+| **2. Tuning logičkih izraza i alokacija liste** | 4cb8377 | Validacija koristi `for` petlju s ranim prekidom, a preporuke se dodaju u unaprijed alociranu listu; čitanje proizvoda koristi `AsNoTracking()`. | 251.0 μs | 115.74 KB | 15 | 42 |
+| **3. Filtriranje proizvoda prije materijalizacije** | fb65e55 | EF upit učitava samo proizvode iz kategorija koje mogu biti preporučene. | 201.2 μs | 65.69 KB | 18 | 41 |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
- **Git commit hash sa implementiranim promjenama:** `[30b25df]`
- **Kratka analiza (maksimalno 4 rečenice):** `[U odnosu na baseline (119.19 μs, 41 KB), Preporuka1 je najbrža sa 90.49 μs i smanjuje alokacije na 37.63 KB; Preporuka2 postiže 91.65 μs uz iste alokacije, dok je Preporuka3 najsporija tuning verzija sa 97.93 μs i 37.87 KB. McCabeova kompleksnost raste sa 15 na 16 jer Preporuka1 zamjenjuje jedan složeni uslov dodatnim zasebnim grananjem za null i uslovom u for-petlji, što uvodi još jednu odluku; kasnije verzije zadržavaju tu odluku. MI pada sa 43 na 40 jer tuning metode ponavljaju cijelu logiku umjesto da je izdvoje u zajedničku metodu, čime raste broj linija i ukupna složenost koda.]`
+ **Git commit hash sa implementiranim promjenama:** ec5a362
+ 
+ **Kratka analiza (maksimalno 4 rečenice):** U benchmarku sa 100 odgovora i 103 proizvoda, vrijeme izvršavanja i alokacije memorije smanjivale su se kroz svaku fazu, uz najbolje performanse u P3. P1 je blago poboljšao i metrike kvaliteta koda, ali složenost raste, a indeks održavanja opada u P2 i naročito P3, što predstavlja kompromis između brzine i održivosti. P3 rezultat uključuje sintetičke proizvode s nevažećom kategorijom u benchmark-fixtureu, pa učinak filtriranja ne mora se prenijeti na katalog koji sadrži samo validne kategorije.
 
 ---
 
 ## 4. Refaktoring
 
- **Finalni Git commit hash (nakon refaktoringa):** `[ff8b6de]` 
+ **Finalni Git commit hash (nakon refaktoringa):** `[3447cb5]`
 
 ### 4.1. Pregled refaktoring koraka po checklisti
 
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
-| **1.** | `[Extract Method]` | `[Routine-level: Extract a routine]` | `[Validacija ID-eva izdvojena je u HasInvalidAnswerIds.]` |
-| **2.** | `[Extract Method]` | `[Routine-level: Extract a routine]` | `[Sabiranje bodova izdvojeno je u CalculateTotalPointsAsync.]` |
-| **3.** | `[Extract Method]` | `[Routine-level: Extract a routine]` | `[Odabir proizvoda i formiranje liste preporuka izdvojeni su u FindRecommendationsAsync.]` |
+| **1.** | Extract Method (`FindClosestProducts`, `CreateRecommendationList`) | Routine Level: **Extract a routine** | Odabir najbližih proizvoda i formiranje JSON preporuka izdvojeni su iz akcije u pomoćne rutine. |
+| **2.** | Extract boolean validation (`AreAnswerIdsValid`) | Statement Level: **Move a complex boolean expression into a well-named boolean function** | Provjera null liste i neispravnih ID-eva izdvojena je u funkciju jasnog naziva, uz očuvanje istih pravila validacije. |
+| **3.** | Replace magic number with named constant (`RecommendationCapacity`) | Data Level: **Replace a magic number with a named constant** | Kapacitet liste preporuka `3` zamijenjen je imenovanom konstantom koja opisuje broj mogućih preporuka.
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
 
 | Metrika (Code Metrics) | Poslije Code Tuninga (Faza 3) | Poslije Refaktoringa (Faza 4) | Promjena ($\Delta$) |
 | :--- | :---: | :---: | :---: |
-| **Ciklomatska kompleksnost ($V(G)$)** | `[16]` | `[2]` | `[-14]` |
-| **Broj linija koda (LOC)** | `[92]` | `[13]` | `[-79]` |
-| **Indeks održavanja (MI)** | `[40]` | `[70]` | `[+30]` |
+| **Ciklomatska kompleksnost ($V(G)$)** | 18 | 5 | -13 |
+| **Broj linija koda (LOC)** | 84 | 27 | -57 |
+| **Indeks održavanja (MI)** | 41 | 58 | +17 |
 
  **Screenshot finalnog stanja Code Metrics alata:**
-  ![Refactor](dodatak_izvjestaju/irma_ibrovic/nakonrefactor.png)
+   ![Refactoring](dodatak_izvjestaju/irma_ibrovic/refactoring.png)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** `[Izdvajanjem validacije, sabiranja bodova i pretrage preporuka u pomoćne metode, Preporuka3 je postala kraća i preglednija. Ciklomatska kompleksnost metode smanjena je sa 16 na 2, LOC sa 92 na 13, a MI povećan sa 40 na 70.]`
+ **Kratka analiza (maksimalno 3 rečenice):** Refaktoring P3 izdvojio je validaciju, odabir proizvoda i formiranje odgovora u jasnije dijelove te zamijenio broj `3` imenovanom konstantom. Prema Code Metrics rezultatima, ciklomatska kompleksnost je pala sa 18 na 5, LOC sa 84 na 27, a indeks održavanja porastao je sa 41 na 58, što pokazuje poboljšanje izmjerenih pokazatelja održivosti. Cilj je postignut bez namjeravane promjene ponašanja metode.

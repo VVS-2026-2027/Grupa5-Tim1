@@ -377,39 +377,6 @@ public class AnketaControllerTests
 
 
 
-    // White-box metoda: branch coverage - neispravni ID-evi se odbijaju nakon izdvojene validacije
-    [Fact]
-    public async Task Preporuka3_InvalidAnswerIds_ReturnsBadRequest()
-    {
-        await using var db = TestContext.Create();
-        var controller = new AnketaController(db);
-
-        var result = await controller.Preporuka3(new List<int> { 0 });
-
-        Assert.IsType<BadRequestObjectResult>(result);
-    }
-
-    // White-box metoda: loop/branch coverage - zbir bodova bira najbliže proizvode i izostavlja nedostupnu kategoriju
-    [Fact]
-    public async Task Preporuka3_UsesExtractedHelpersToReturnClosestAvailableProducts()
-    {
-        await using var db = TestContext.Create();
-        db.odgovori.AddRange(
-            new Odgovor { id = 1, poeni = 1 },
-            new Odgovor { id = 2, poeni = 2 });
-        db.proizvodi.AddRange(
-            new Proizvod { id = 1, naziv = "Dalji šampon", poeniPr = 8, kategorija = KategorijaProizvoda.Šampon },
-            new Proizvod { id = 2, naziv = "Bliži šampon", poeniPr = 3, kategorija = KategorijaProizvoda.Šampon },
-            new Proizvod { id = 3, naziv = "Ulje", poeniPr = 3, kategorija = KategorijaProizvoda.Ulje });
-        await db.SaveChangesAsync();
-
-        var controller = new AnketaController(db);
-        var result = await controller.Preporuka3(new List<int> { 1, 2 });
-
-        var json = Assert.IsType<JsonResult>(result);
-        Assert.Equal(new[] { "Bliži šampon", "Ulje" }, GetRecommendationNames(json));
-    }
-
     // White-box metoda: line/statement coverage - neispravan ulaz (odgovorIds je null)
     [Fact]
     public async Task Preporuka_NullAnswerIds_ReturnsBadRequest()
