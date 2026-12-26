@@ -15,7 +15,7 @@
 
 | Metrika | Ručni proračun | Rezultat IDE alata (Code Metrics) | Napomena / Razlika |
 | :--- | :---: | :---: | :--- |
-| **Ciklomatska kompleksnost ($V(G)$)** | `[8]` | `[8]` | `[Identicno; V(G) = E - N + 2 = 20 - 14 + 2 = 8;]` |
+| **Ciklomatska kompleksnost ($V(G)$)** | `[8]` | `[8]` | `[Identično; V(G) = E - N + 2 = 20 - 14 + 2 = 8;]` |
 | **Broj linija koda (LOC)** | - | `[48]` | - |
 | **Indeks održavanja (MI)** | - | `[48]` | - |
 | **Dubina nasljeđivanja / Coupling** | - | `[3/13]` | - |
@@ -49,7 +49,7 @@
 * P9 (slika, više benefita i više sastojaka – sve grane i više iteracija obje petlje): 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 7 -> 8 -> 7 -> 9 -> 10 -> 11 -> 10 -> 11 -> 10 -> 12 -> 14
 
 ### 1.3. Diskusija kvaliteta koda
- **Kratka analiza (maksimalno 3 rečenice):** `[Radi se o metodi niske ciklomatičke kompleksnosti. To znači da je jednostavna za održavanje i testiranje. Zapravo, kompleknost joj je samo za jedan viša od minimalne smislene za ovaj zadatak.]`
+ **Kratka analiza (maksimalno 3 rečenice):** `[Radi se o metodi niske ciklomatičke kompleksnosti. To znači da je jednostavna za održavanje i testiranje. Zapravo, kompleksnost joj je samo za jedan viša od minimalne smislene za ovaj zadatak.]`
 
 ---
 
@@ -104,14 +104,14 @@
 | **3. Oslobađanje praćenih entiteta nakon prvog spremanja (ChangeTracker.Clear) – smanjenje posla u drugom SaveChanges** | `[14ae46a]` | `[Create3 nakon spremanja proizvoda poziva ChangeTracker.Clear(), pa drugi SaveChangesAsync obrađuje samo nove veze, a ne i već spremljeni proizvod.]` | `[99.3 μs]` | `[52.13 KB]` | `[8]` | `[45]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
- **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
+ **Git commit hash sa implementiranim promjenama:** `[14ae46a]`
  **Kratka analiza (maksimalno 4 rečenice):** `[Prokomentarisati utjecaj tuninga na brzinu/memoriju i objasniti zašto je došlo do promjene McCabe metrike i Indeksa održavanja.]`
 
 ---
 
 ## 4. Refaktoring
 
- **Finalni Git commit hash (nakon refaktoringa):** `[unijeti hash]`
+ **Finalni Git commit hash (nakon refaktoringa):** `[38aff90]`
 
 ### 4.1. Pregled refaktoring koraka po checklisti
 
@@ -128,11 +128,11 @@
 | Metrika (Code Metrics) | Poslije Code Tuninga (Faza 3) | Poslije Refaktoringa (Faza 4) | Promjena ($\Delta$) |
 | :--- | :---: | :---: | :---: |
 | **Ciklomatska kompleksnost ($V(G)$)** | `[8]` | `[2]` | `[-6]` |
-| **Broj linija koda (LOC)** | `[58]` | `[29]` | `[-29]` |
+| **Broj linija koda (LOC)** | `[58]` | `[23]` | `[-35]` |
 | **Indeks održavanja (MI)** | `[45]` | `[58]` | `[+13]` |
 
  **Screenshot finalnog stanja Code Metrics alata:**
   ![Code Metrics nakon refaktoringa](dodatak_izvjestaju/adnan_muradbegovic/metrike_final.PNG)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** `[Uvođenjem guard clause-a i izdvajanjem uploada slike, dodavanja veza i pripreme forme u pomoćne metode, Create3 je postala kratak niz koraka koji se čita odozgo prema dolje bez ugniježđenih blokova. Ciklomatska kompleksnost metode smanjena je sa 8 na 2 (preostaje samo provjera ModelState), LOC sa 58 na 29, a MI povećan sa 45 na 58 (class coupling metode pao je sa 33 na 15); uslovi nisu nestali nego su raspoređeni na pomoćne metode sa V(G) 2–3. Ponašanje i tuning tehnike su očuvani, što potvrđuje svih 152 testova.]`
+ **Kratka analiza (maksimalno 3 rečenice):** `[Kvalitet koda je poboljšan tako što je izvrnuta logika provjere validnosti modela (uslov je promijenjen sa ModelState.IsValid na !ModelState.IsValid) što je omogućilo da se kod prerasporedi i smanji količina ugniježdenih naredbi grananja. Tako+er je dodavanje slike, benefita i sastojaka izdvojeno u zasebne metode. Ciklomatska kompleksnost metode smanjena je sa 8 na 2, LOC sa 58 na 23, a MI (maintainability index, indeks održavanja) je povećan sa 45 na 58.]`
