@@ -176,9 +176,6 @@ public ProizvodiController(
             return View(proizvod);
         }
 
-        // Code tuning 1: isključeno automatsko otkrivanje promjena (EF Core change tracking).
-        // Svi entiteti se samo dodaju (stanje Added), pa SaveChangesAsync ne mora
-        // pri svakom pozivu prolaziti kroz sve praćene entitete (DetectChanges).
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create1([Bind("id,naziv,cijena,kategorija,volumen,slikaPutanja,poeniPr")] Proizvod proizvod, IFormFile? slika, int[]? benefitIds, int[]? sastojakIds)
@@ -229,9 +226,6 @@ public ProizvodiController(
             return View(proizvod);
         }
 
-        // Code tuning 2 (nadovezuje se na Create1): grupno dodavanje veza (batching).
-        // Veze se prvo skupe u liste unaprijed poznatog kapaciteta, pa se u kontekst
-        // dodaju jednim pozivom AddRange umjesto zasebnog Add poziva za svaku vezu.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create2([Bind("id,naziv,cijena,kategorija,volumen,slikaPutanja,poeniPr")] Proizvod proizvod, IFormFile? slika, int[]? benefitIds, int[]? sastojakIds)
@@ -286,12 +280,6 @@ public ProizvodiController(
             return View(proizvod);
         }
 
-        // Code tuning 3 (nadovezuje se na Create2): oslobađanje praćenih entiteta nakon
-        // prvog spremanja. Proizvod je već spremljen i potreban je samo njegov id, pa se
-        // ChangeTracker.Clear() poziva prije dodavanja veza; drugi SaveChangesAsync tako
-        // obrađuje samo nove veze, a ne i proizvod koji se više ne mijenja.
-        // Refaktoring: guard clause umjesto ugniježđenog bloka, a upload slike, dodavanje
-        // veza i priprema podataka za formu izdvojeni su u zasebne metode.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create3([Bind("id,naziv,cijena,kategorija,volumen,slikaPutanja,poeniPr")] Proizvod proizvod, IFormFile? slika, int[]? benefitIds, int[]? sastojakIds)
@@ -318,7 +306,6 @@ public ProizvodiController(
 
         private const string FolderSlika = "img";
 
-        // Sprema poslanu sliku u wwwroot/img pod jedinstvenim imenom i upisuje ime u proizvod.
         private async Task SacuvajSlikuAsync(Proizvod proizvod, IFormFile? slika)
         {
             if (slika == null || slika.Length == 0)
@@ -340,7 +327,6 @@ public ProizvodiController(
             proizvod.slikaPutanja = uniqueFileName;
         }
 
-        // Dodaje veze proizvod-benefit jednim AddRange pozivom (tuning tehnika 2).
         private void DodajBenefite(int proizvodId, int[]? benefitIds)
         {
             if (benefitIds == null)
@@ -356,7 +342,6 @@ public ProizvodiController(
             _context.proizvodiBenefiti.AddRange(noviBenefiti);
         }
 
-        // Dodaje veze proizvod-sastojak jednim AddRange pozivom (tuning tehnika 2).
         private void DodajSastojke(int proizvodId, int[]? sastojakIds)
         {
             if (sastojakIds == null)
@@ -372,7 +357,6 @@ public ProizvodiController(
             _context.proizvodiSastojci.AddRange(noviSastojci);
         }
 
-        // Puni liste benefita i sastojaka potrebne za prikaz forme.
         private void PripremiPodatkeZaFormu()
         {
             ViewData["Benefiti"] = _context.benefiti.ToList();
