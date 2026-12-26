@@ -105,7 +105,7 @@
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** `[14ae46a]`
- **Kratka analiza (maksimalno 4 rečenice):** `[Prokomentarisati utjecaj tuninga na brzinu/memoriju i objasniti zašto je došlo do promjene McCabe metrike i Indeksa održavanja.]`
+ **Kratka analiza (maksimalno 4 rečenice):** `[Code tuning je ubrzao metodu Create sa 136.6 μs na 99.3 μs (-27%) i smanjio alociranu memoriju sa 60.83 KB na 52.13 KB (-14%). Ciklomatska kompleksnost je ostala 8 jer nijedna tehnika nije dodala niti uklonila naredbu grananja. MI (indeks održavanja) je pao sa 48 na 45 jer svaka tehnika dodaje nove linije koda i nove operacije.]`
 
 ---
 
@@ -135,4 +135,4 @@
   ![Code Metrics nakon refaktoringa](dodatak_izvjestaju/adnan_muradbegovic/metrike_final.PNG)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** `[Kvalitet koda je poboljšan tako što je izvrnuta logika provjere validnosti modela (uslov je promijenjen sa ModelState.IsValid na !ModelState.IsValid) što je omogućilo da se kod prerasporedi i smanji količina ugniježdenih naredbi grananja. Tako+er je dodavanje slike, benefita i sastojaka izdvojeno u zasebne metode. Ciklomatska kompleksnost metode smanjena je sa 8 na 2, LOC sa 58 na 23, a MI (maintainability index, indeks održavanja) je povećan sa 45 na 58.]`
+ **Kratka analiza (maksimalno 3 rečenice):** `[Kvalitet koda je poboljšan tako što je izvrnuta logika provjere validnosti modela (uslov je promijenjen sa ModelState.IsValid na !ModelState.IsValid) što je omogućilo da se kod prerasporedi i smanji količina ugniježdenih naredbi grananja. Također je dodavanje slike, benefita i sastojaka izdvojeno u zasebne metode. Ciklomatska kompleksnost metode smanjena je sa 8 na 2, LOC sa 58 na 23, a MI (maintainability index, indeks održavanja) je povećan sa 45 na 58.]`
