@@ -1,0 +1,129 @@
+using BenchmarkDotNet.Attributes;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Moq;
+using SakuraWeb.Controllers;
+using SakuraWeb.Data;
+using SakuraWeb.Models;
+
+[MemoryDiagnoser]
+public class RacunControllerCreateBenchmark
+{
+    private ApplicationDbContext _context = null!;
+    private Mock<UserManager<Korisnik>> _manager = null!;
+    private RacunController _controller = null!;
+    private Korisnik _user = null!;
+    private string _originalWorkingDirectory = null!;
+    private string _scratchDirectory = null!;
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        var sourcePasswordFile = FindPasswordListSource();
+        _originalWorkingDirectory = Directory.GetCurrentDirectory();
+        _scratchDirectory = Path.Combine(
+            Path.GetTempPath(),
+            "RacunControllerCreateBenchmark",
+            Guid.NewGuid().ToString("N"));
+        var workDirectory = Path.Combine(_scratchDirectory, "work");
+        var propertiesDirectory = Path.Combine(_scratchDirectory, "Properties");
+        Directory.CreateDirectory(workDirectory);
+        Directory.CreateDirectory(propertiesDirectory);
+        File.Copy(
+            sourcePasswordFile,
+            Path.Combine(propertiesDirectory, "Pwdb_top-100000.txt"),
+            overwrite: true);
+        Directory.SetCurrentDirectory(workDirectory);
+
+        const string benchmarkPassword = "__benchmark_not_in_corpus__";
+        if (File.ReadLines(sourcePasswordFile)
+            .Contains(benchmarkPassword, StringComparer.Ordinal))
+        {
+            throw new InvalidOperationException("Benchmark password unexpectedly exists in the weak-password corpus.");
+        }
+
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase($"RacunCreateBenchmark_{Guid.NewGuid():N}")
+            .Options;
+        _context = new ApplicationDbContext(options);
+
+        _manager = new Mock<UserManager<Korisnik>>(
+            Mock.Of<IUserStore<Korisnik>>(),
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null);
+        _manager
+            .Setup(item => item.CreateAsync(It.IsAny<Korisnik>(), It.IsAny<string>()))
+            .ReturnsAsync(IdentityResult.Success);
+        _manager
+            .Setup(item => item.FindByIdAsync(It.IsAny<string>()))
+            .ReturnsAsync((Korisnik?)null);
+        _manager
+            .Setup(item => item.AddToRoleAsync(It.IsAny<Korisnik>(), It.IsAny<string>()))
+            .ReturnsAsync(IdentityResult.Success);
+
+        _controller = new RacunController(_context, _manager.Object, Mock.Of<IEmailSender>());
+        _user = new Korisnik
+        {
+            korisnickoIme = "benchmark-user",
+            emailAdresa = "benchmark@example.test",
+            lozinka = benchmarkPassword,
+            ulogaKorisnika = Uloga.Frizer
+        };
+    }
+
+    [Benchmark(Baseline = true)]
+    public Task<IActionResult> Create_ListLinearLookup()
+    {
+        return _controller.Create(_user);
+    }
+
+    [Benchmark]
+    public Task<IActionResult> Create1_HashSetLookup()
+    {
+        return _controller.Create1(_user);
+    }
+
+    [GlobalCleanup]
+    public void Cleanup()
+    {
+        _context.Dispose();
+        Directory.SetCurrentDirectory(_originalWorkingDirectory);
+        if (Directory.Exists(_scratchDirectory))
+        {
+            Directory.Delete(_scratchDirectory, recursive: true);
+        }
+    }
+
+    private static string FindPasswordListSource()
+    {
+        DirectoryInfo? directory = new(Path.GetDirectoryName(typeof(RacunController).Assembly.Location)!);
+        while (directory is not null)
+        {
+            var candidates = new[]
+            {
+                Path.Combine(directory.FullName, "Properties", "Pwdb_top-100000.txt"),
+                Path.Combine(directory.FullName, "SakuraWeb", "Properties", "Pwdb_top-100000.txt")
+            };
+
+            foreach (var candidate in candidates)
+            {
+                if (File.Exists(candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            directory = directory.Parent;
+        }
+
+        throw new FileNotFoundException("Could not locate SakuraWeb/Properties/Pwdb_top-100000.txt.");
+    }
+}

@@ -24,13 +24,15 @@ namespace SakuraWeb.Controllers
         private readonly IEmailSender _emailSender;
 
         private readonly List<string> LakeSifre;
+        private readonly HashSet<string> LakeSifreLookup1;
 
         private List<string> InitLakeSifre(string SifreFile)
         {
             var LakeSifre = new List<string>();
             const Int32 BufferSize = 128;
             using (var fileStream = System.IO.File.OpenRead(SifreFile))
-            using (var streamReader = new StreamReader(fileStream, Encoding.UTF8, true, BufferSize)) {
+            using (var streamReader = new StreamReader(fileStream, Encoding.UTF8, true, BufferSize))
+            {
                 String line;
                 while ((line = streamReader.ReadLine()) != null)
                 {
@@ -46,6 +48,7 @@ namespace SakuraWeb.Controllers
             _userManager = userManager;
             _emailSender = emailSender;
             LakeSifre = InitLakeSifre("../Properties/Pwdb_top-100000.txt");
+            LakeSifreLookup1 = new HashSet<string>(LakeSifre, StringComparer.Ordinal);
         }
 
         // GET: Racun
@@ -92,9 +95,9 @@ namespace SakuraWeb.Controllers
             if (ModelState.IsValid)
             {
                 // Provjera da li je šifra jednostavna
-                foreach(string LakaSifra in LakeSifre)
+                foreach (string LakaSifra in LakeSifre)
                 {
-                    if(korisnik.lozinka==LakaSifra)
+                    if (korisnik.lozinka == LakaSifra)
                     {
                         ModelState.AddModelError(
                             "lozinka",
@@ -140,6 +143,55 @@ namespace SakuraWeb.Controllers
                     ModelState.AddModelError(string.Empty, error.Description);
                 }
             }
+            return View(korisnik);
+        }
+
+        // Iteracija 1: koristi HashSet lookup umjesto linearnog prolaska kroz LakeSifre.
+        [NonAction]
+        public async Task<IActionResult> Create1([Bind("korisnickoIme,emailAdresa,lozinka,ulogaKorisnika")] Korisnik korisnik)
+        {
+            if (ModelState.IsValid)
+            {
+                if (LakeSifreLookup1.Contains(korisnik.lozinka))
+                {
+                    ModelState.AddModelError(
+                        "lozinka",
+                        "Šifra je previše jednostavna. Odaberite drugu šifru."
+                    );
+
+                    return View(korisnik);
+                }
+
+                korisnik.UserName = korisnik.korisnickoIme;
+                korisnik.Email = korisnik.emailAdresa;
+                korisnik.EmailConfirmed = true;
+                korisnik.jePretplacenNaNewsletter = false;
+
+                var result = await _userManager.CreateAsync(korisnik, korisnik.lozinka);
+
+                if (result.Succeeded)
+                {
+                    var createdUser = await _userManager.FindByIdAsync(korisnik.Id);
+                    if (createdUser != null)
+                    {
+                        createdUser.lozinka = createdUser.PasswordHash;
+                        await _userManager.UpdateAsync(createdUser);
+                    }
+
+                    if (!string.IsNullOrEmpty(korisnik.ulogaKorisnika.ToString()))
+                    {
+                        await _userManager.AddToRoleAsync(korisnik, korisnik.ulogaKorisnika.ToString());
+                    }
+
+                    return RedirectToAction(nameof(Index));
+                }
+
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+            }
+
             return View(korisnik);
         }
 
