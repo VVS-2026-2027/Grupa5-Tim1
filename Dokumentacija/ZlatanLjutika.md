@@ -100,6 +100,7 @@ P7 (Uspješno kreiranje, FindByIdAsync vraća null, uloga postoji): 1 -> 2 -> (3
 
 ### 1.3. Diskusija kvaliteta koda
  **Kratka analiza (maksimalno 3 rečenice):** `[Ovdje objasniti šta dobijene vrijednosti govore o održivosti i testabilnosti metode.]`
+ Ciklomatska kompleksnost je 8, što predstavlja umjereno kompleksnu metodu; Broj linija 24 je relativno malo; Indeks održavanja je 49 što govori da je kod relativno težak za održavananje i da bi se logika trebala pojednostaviti. Možemo zaključiti da metoda nije posve jednostavna za održavati, ali bi mogla biti relativno jednostava za održavati.  
 
 ---
 
