@@ -59,31 +59,38 @@ P7 (Uspješno kreiranje, FindByIdAsync vraća null, uloga postoji): 1 -> 2 -> (3
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `[unijeti hash]`
+ **Git commit hash sa implementiranim testovima:** `1054643`
 
 ### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
 | Tehnika testiranja | Primjenjiva? (Da/Ne) | Obrazloženje (ako nije primjenjiva) |Naziv unit test metoda u kodu |
 | :--- | :---: | :--- | :---: |
-| **Statement coverage** | `[Da/Ne]` | `[npr. /]` |  
-| **Branch (Decision) coverage** | `[Da/Ne]` | `[npr. /]` |  |
-| **Condition coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **MCDC coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **Loop coverage** | `[Da/Ne]` | `[npr. Nema petlji]` | |
-| **Data flow coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **Path coverage** | `[Da/Ne]` | `[npr. Beskonačan broj puteva zbog petlje]` |  |
+| **Statement coverage** | Da | Coverlet: 38/38 izvršivih linija metode `Create` (100%). | `Create_InvalidModel_ReturnsView`; `Create_WeakPassword_ReturnsViewWithoutCreatingUser`; `Create_IdentityCreationFailsWithoutErrors_ReturnsView`; `Create_IdentityCreationFails_AddsEachErrorAndReturnsView`; `Create_ValidUserFoundAfterCreation_UpdatesHashAndAssignsRole`; `Create_ValidUserNotFoundAfterCreation_AssignsRoleAndRedirects` |
+| **Branch (Decision) coverage** | Da | Cobertura izvještava 14/14 branch ishoda (100%). P6 iz ručnog CFG-a nije ostvariv kao ulaz u aktuelnom modelu jer `Uloga.ToString()` ne može biti prazan. | Isti testovi kao za statement coverage |
+| **Condition coverage** | Da | Cobertura pokriva prijavljene ishode uslova; nema složenih logičkih izraza. Ograničenje P6 je navedeno u 2.2. | `Create_InvalidModel_ReturnsView`; `Create_WeakPassword_ReturnsViewWithoutCreatingUser`; `Create_IdentityCreationFailsWithoutErrors_ReturnsView`; `Create_IdentityCreationFails_AddsEachErrorAndReturnsView`; `Create_ValidUserFoundAfterCreation_UpdatesHashAndAssignsRole`; `Create_ValidUserNotFoundAfterCreation_AssignsRoleAndRedirects` |
+| **MCDC coverage** | Ne | Metoda nema složene uslove za zaseban MCDC test; P6 je neizvodiv zbog enum tipa. | — |
+| **Loop coverage** | Da | Oba `foreach` ciklusa testirana su sa 0, 1 i 2 iteracijama: `LakeSifre` i `result.Errors`. | `Create_WeakPassword_ReturnsViewWithoutCreatingUser`; `Create_IdentityCreationFailsWithoutErrors_ReturnsView`; `Create_IdentityCreationFails_AddsEachErrorAndReturnsView` |
+| **Data flow coverage** | Ne | Nije napravljena potpuna definicija–upotreba matrica; testovi pokrivaju glavne tokove `korisnik`, `result`, `createdUser` i greške. | Testovi `Create_*` navedeni iznad |
+| **Path coverage** | Ne | Zbog petlji postoji neograničen broj putanja; ostvarive bazne putanje P1–P5 i P7 su testirane, P6 je neizvodiva. | Testovi TC-01–TC-06 iz tabele 2.2 |
+
 
 ### 2.2. Dizajnirani testni slučajevi (Pregled)
 
 | ID testa | Naziv unit test metode u kodu | Ulazni parametri | Očekivani izlaz / ponašanje | Koju granu / putanju pokriva (čvorovi sa CFG-a) |
 | :--- | :--- | :--- | :--- | :--- |
-| **TC-01** | `NazivTesta_1` | `[ulaz]` | `[izlaz]` | `[npr. 1 -> 2 -> 4 -> 8]` |
-| **TC-02** | `NazivTesta_2` | `[ulaz]` | `[izlaz]` | `[npr. 1 -> 2 -> 3 -> 5 -> 8]` |
-| **TC-03** | `[...]` | `[...]` | `[...]` | `[...]` |
+| **TC-01 (P1)** | `Create_InvalidModel_ReturnsView` | ModelState nevažeći; dodana greška za email. | `ViewResult`; `CreateAsync` se ne poziva. | `1 → 18 → KRAJ` |
+| **TC-02 (P2)** | `Create_WeakPassword_ReturnsViewWithoutCreatingUser` | Važeći korisnik; lozinka se nalazi u listi `LakeSifre`. | `ViewResult`; greška dodana uz `lozinka`; `CreateAsync` se ne poziva. | `1 → 2 → 3 → 4 → 5 → KRAJ` |
+| **TC-03 (P3)** | `Create_IdentityCreationFailsWithoutErrors_ReturnsView` | Važeći korisnik; prazna lista `LakeSifre`; `CreateAsync` ne uspije i vraća 0 grešaka. | `ViewResult`; nema Identity grešaka u ModelState. | `1 → 2 → 6 → 7 → 8 → 16 → 18 → KRAJ` |
+| **TC-04 (P4)** | `Create_IdentityCreationFails_AddsEachErrorAndReturnsView` (Theory: errorCount = 1, 2) | Lozinka ne odgovara dvjema stavkama `LakeSifre`; `CreateAsync` ne uspije sa 1 ili 2 Identity greške. | `ViewResult`; sve Identity greške dodane u ModelState. | `1 → 2 → (3 → 2)* → 6 → 7 → 8 → 16 → (17 → 16)* → 18 → KRAJ` |
+| **TC-05 (P5)** | `Create_ValidUserFoundAfterCreation_UpdatesHashAndAssignsRole` | Važeći korisnik; kreiranje uspije; `FindByIdAsync` vrati korisnika; uloga `Frizer`. | Hash kopiran u `lozinka`; `UpdateAsync` i `AddToRoleAsync` pozvani; preusmjeravanje na `Index`. | `1 → 2 → 6 → 7 → 8 → 9 → 10 → 11 → 12 → 13 → 14 → 15 → KRAJ` |
+| **P6 (neizvodivo)** | — | Nije moguć ulaz: `ulogaKorisnika` je `Uloga`, a njene vrijednosti imaju neprazan `ToString()`. | Putanja se ne može izvršiti bez promjene modela/produkcijskog uslova; nije dodan lažni test. | Teorijski: `… → 13 → 15`; grana nije dostižna s aktuelnim enumom. |
+| **TC-06 (P7)** | `Create_ValidUserNotFoundAfterCreation_AssignsRoleAndRedirects` | Važeći korisnik; kreiranje uspije; `FindByIdAsync` vrati `null`; uloga `Frizer`. | Nema ažuriranja hasha; uloga se dodijeli; preusmjeravanje na `Index`. | `1 → 2 → 6 → 7 → 8 → 9 → 10 → 13 → 14 → 15 → KRAJ` |
+
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
-  `(slika)`
+  ![Test Runner](dodatak_izvjestaju/zlatan_ljutika/TestRunner.png)
+  ![Code Coverage](dodatak_izvjestaju/zlatan_ljutika/CodeCoverageWB.png)
 
 ---
 
