@@ -40,15 +40,39 @@ public class RacunControllerTests
                     "..",
                     "Properties",
                     "Pwdb_top-100000.txt"));
+            var sourcePasswordFile = FindPasswordListSource();
 
-            if (!File.Exists(passwordFile))
+            Directory.CreateDirectory(Path.GetDirectoryName(passwordFile)!);
+            if (!File.Exists(passwordFile) ||
+                new FileInfo(passwordFile).Length != new FileInfo(sourcePasswordFile).Length)
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(passwordFile)!);
-                File.WriteAllText(passwordFile, string.Empty);
+                File.Copy(sourcePasswordFile, passwordFile, overwrite: true);
             }
         }
 
         return new RacunController(db, manager, Mock.Of<IEmailSender>());
+    }
+
+    private static string FindPasswordListSource()
+    {
+        DirectoryInfo? directory = new(AppContext.BaseDirectory);
+        while (directory is not null)
+        {
+            var candidate = Path.Combine(
+                directory.FullName,
+                "SakuraWeb",
+                "Properties",
+                "Pwdb_top-100000.txt");
+
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+
+            directory = directory.Parent;
+        }
+
+        throw new FileNotFoundException("Pwdb_top-100000.txt was not found in the repository.");
     }
 
     private static void SetWeakPasswords(
@@ -73,6 +97,7 @@ public class RacunControllerTests
         ulogaKorisnika = Uloga.Frizer
     };
 
+    // White-box: branch/decision case for Details; null id takes the NotFound return (outside Create coverage).
     [Fact]
     public async Task Details_ReturnsNotFoundForNullId()
     {
@@ -85,6 +110,7 @@ public class RacunControllerTests
         Assert.IsType<NotFoundResult>(result);
     }
 
+    // White-box: branch/decision case for Details; an unknown id takes the user-not-found return (outside Create coverage).
     [Fact]
     public async Task Details_ReturnsNotFoundForUnknownUser()
     {
@@ -98,6 +124,7 @@ public class RacunControllerTests
         Assert.IsType<NotFoundResult>(result);
     }
 
+    // White-box: branch/decision coverage; P1 invalid ModelState returns View before CreateAsync.
     [Fact]
     public async Task Create_InvalidModel_ReturnsView()
     {
@@ -123,14 +150,17 @@ public class RacunControllerTests
             Times.Never);
     }
 
-    [Fact]
-    public async Task Create_WeakPassword_ReturnsViewWithoutCreatingUser()
+    // White-box: foreach/branch coverage; P2 each specified corpus password matches and exits early.
+    [Theory]
+    [InlineData("123456")]
+    [InlineData("123456789")]
+    [InlineData("freeze1")]
+    public async Task Create_WeakPassword_ReturnsViewWithoutCreatingUser(string weakPassword)
     {
         await using var db = TestContext.Create();
         var manager = CreateManager();
         var controller = CreateController(db, manager.Object);
-        var user = ValidUser("weak-password");
-        SetWeakPasswords(controller, user.lozinka);
+        var user = ValidUser(weakPassword);
 
         var result = await controller.Create(user);
 
@@ -143,6 +173,7 @@ public class RacunControllerTests
             Times.Never);
     }
 
+    // White-box: loop coverage; P3 has an empty LakeSifre list and CreateAsync returns no errors.
     [Fact]
     public async Task Create_IdentityCreationFailsWithoutErrors_ReturnsView()
     {
@@ -161,6 +192,7 @@ public class RacunControllerTests
         Assert.Equal(0, controller.ModelState.ErrorCount);
     }
 
+    // White-box: loop/branch coverage; P4 misses two passwords and processes one or two Identity errors.
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -187,6 +219,7 @@ public class RacunControllerTests
         Assert.Equal(identityErrors.Select(error => error.Description), actualErrors);
     }
 
+    // White-box: branch/path coverage; P5 FindByIdAsync finds the new user, updates its hash, then assigns role.
     [Fact]
     public async Task Create_ValidUserFoundAfterCreation_UpdatesHashAndAssignsRole()
     {
@@ -225,6 +258,7 @@ public class RacunControllerTests
         manager.Verify(item => item.AddToRoleAsync(user, "Frizer"), Times.Once);
     }
 
+    // White-box: branch/path coverage; P7 FindByIdAsync returns null, skips hash update, then assigns role.
     [Fact]
     public async Task Create_ValidUserNotFoundAfterCreation_AssignsRoleAndRedirects()
     {
@@ -262,6 +296,7 @@ public class RacunControllerTests
             Times.Once);
     }
 
+    // White-box: branch/decision case for ResetPassword; an unknown id returns NotFound (outside Create coverage).
     [Fact]
     public async Task ResetPassword_UnknownUser_ReturnsNotFound()
     {
