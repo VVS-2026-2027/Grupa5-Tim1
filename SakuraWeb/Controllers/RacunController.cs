@@ -25,10 +25,14 @@ namespace SakuraWeb.Controllers
         private readonly IEmailSender _emailSender;
 
         private const string LakeSifreFilePath = "../Properties/Pwdb_top-100000.txt";
+        private const int LakeSifreExpectedCount = 100_000;
         private readonly Lazy<List<string>> LakeSifre;
         private readonly Lazy<HashSet<string>> LakeSifreLookup1;
         private static readonly Lazy<HashSet<string>> LakeSifreLookup2 = new(
             () => InitLakeSifre2(LakeSifreFilePath),
+            LazyThreadSafetyMode.ExecutionAndPublication);
+        private static readonly Lazy<HashSet<string>> LakeSifreLookup3 = new(
+            () => InitLakeSifre3(LakeSifreFilePath),
             LazyThreadSafetyMode.ExecutionAndPublication);
 
         private static List<string> InitLakeSifre(string SifreFile)
@@ -50,6 +54,23 @@ namespace SakuraWeb.Controllers
         private static HashSet<string> InitLakeSifre2(string SifreFile)
         {
             return new HashSet<string>(InitLakeSifre(SifreFile), StringComparer.Ordinal);
+        }
+
+        private static HashSet<string> InitLakeSifre3(string SifreFile)
+        {
+            var LakeSifre = new HashSet<string>(LakeSifreExpectedCount, StringComparer.Ordinal);
+            const Int32 BufferSize = 128;
+            using (var fileStream = System.IO.File.OpenRead(SifreFile))
+            using (var streamReader = new StreamReader(fileStream, Encoding.UTF8, true, BufferSize))
+            {
+                string? line;
+                while ((line = streamReader.ReadLine()) != null)
+                {
+                    LakeSifre.Add(line);
+                }
+            }
+
+            return LakeSifre;
         }
 
         public RacunController(ApplicationDbContext context, UserManager<Korisnik> userManager, IEmailSender emailSender)
@@ -216,6 +237,55 @@ namespace SakuraWeb.Controllers
             if (ModelState.IsValid)
             {
                 if (LakeSifreLookup2.Value.Contains(korisnik.lozinka))
+                {
+                    ModelState.AddModelError(
+                        "lozinka",
+                        "Šifra je previše jednostavna. Odaberite drugu šifru."
+                    );
+
+                    return View(korisnik);
+                }
+
+                korisnik.UserName = korisnik.korisnickoIme;
+                korisnik.Email = korisnik.emailAdresa;
+                korisnik.EmailConfirmed = true;
+                korisnik.jePretplacenNaNewsletter = false;
+
+                var result = await _userManager.CreateAsync(korisnik, korisnik.lozinka);
+
+                if (result.Succeeded)
+                {
+                    var createdUser = await _userManager.FindByIdAsync(korisnik.Id);
+                    if (createdUser != null)
+                    {
+                        createdUser.lozinka = createdUser.PasswordHash;
+                        await _userManager.UpdateAsync(createdUser);
+                    }
+
+                    if (!string.IsNullOrEmpty(korisnik.ulogaKorisnika.ToString()))
+                    {
+                        await _userManager.AddToRoleAsync(korisnik, korisnik.ulogaKorisnika.ToString());
+                    }
+
+                    return RedirectToAction(nameof(Index));
+                }
+
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+            }
+
+            return View(korisnik);
+        }
+
+        // Iteracija 3: puni se unaprijed dimenzionirani HashSet direktno iz toka, bez posredne liste.
+        [NonAction]
+        public async Task<IActionResult> Create3([Bind("korisnickoIme,emailAdresa,lozinka,ulogaKorisnika")] Korisnik korisnik)
+        {
+            if (ModelState.IsValid)
+            {
+                if (LakeSifreLookup3.Value.Contains(korisnik.lozinka))
                 {
                     ModelState.AddModelError(
                         "lozinka",

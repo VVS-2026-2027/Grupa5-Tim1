@@ -335,6 +335,62 @@ public class RacunControllerTests
         manager.Verify(item => item.AddToRoleAsync(user, "Frizer"), Times.Once);
     }
 
+    // White-box: iteracija 3, direktni učitavač prepoznaje svaku ciljanu slabu šifru bez posredne liste.
+    [Theory]
+    [InlineData("123456")]
+    [InlineData("123456789")]
+    [InlineData("freeze1")]
+    public async Task Create3_WeakPassword_ReturnsViewWithoutCreatingUser(string weakPassword)
+    {
+        await using var db = TestContext.Create();
+        var manager = CreateManager();
+        var controller = CreateController(db, manager.Object);
+
+        var result = await controller.Create3(ValidUser(weakPassword));
+
+        Assert.IsType<ViewResult>(result);
+        Assert.Contains(
+            controller.ModelState["lozinka"]!.Errors,
+            error => error.ErrorMessage.Contains("jednostavna", StringComparison.OrdinalIgnoreCase));
+        manager.Verify(
+            item => item.CreateAsync(It.IsAny<Korisnik>(), It.IsAny<string>()),
+            Times.Never);
+
+        var listField = typeof(RacunController).GetField(
+            "LakeSifre",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.NotNull(listField);
+        var perControllerList = Assert.IsType<Lazy<List<string>>>(listField.GetValue(controller));
+        Assert.False(perControllerList.IsValueCreated);
+    }
+
+    // White-box: iteracija 3, direktno učitan procesni HashSet dopušta važeću šifru.
+    [Fact]
+    public async Task Create3_ValidUserNotFoundAfterCreation_AssignsRoleAndRedirects()
+    {
+        await using var db = TestContext.Create();
+        var manager = CreateManager();
+        manager
+            .Setup(item => item.CreateAsync(It.IsAny<Korisnik>(), It.IsAny<string>()))
+            .ReturnsAsync(IdentityResult.Success);
+        manager
+            .Setup(item => item.FindByIdAsync(It.IsAny<string>()))
+            .ReturnsAsync((Korisnik?)null);
+        manager
+            .Setup(item => item.AddToRoleAsync(It.IsAny<Korisnik>(), It.IsAny<string>()))
+            .ReturnsAsync(IdentityResult.Success);
+
+        var controller = CreateController(db, manager.Object);
+        var user = ValidUser("__Create3_not_in_weak_corpus__");
+
+        var result = await controller.Create3(user);
+
+        var redirect = Assert.IsType<RedirectToActionResult>(result);
+        Assert.Equal(nameof(RacunController.Index), redirect.ActionName);
+        manager.Verify(item => item.CreateAsync(user, user.lozinka), Times.Once);
+        manager.Verify(item => item.AddToRoleAsync(user, "Frizer"), Times.Once);
+    }
+
     // White-box: pokrivenost grane/puta; FindByIdAsync vraća null, preskače ažuriranje hasha i dodjeljuje ulogu.
     [Fact]
     public async Task Create_ValidUserNotFoundAfterCreation_AssignsRoleAndRedirects()
