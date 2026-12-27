@@ -3,7 +3,7 @@
 * **Ime i prezime studenta:** Zlatan Ljutika
 * **Broj indeksa:** 20043
 * **Tim / Grupa:** Grupa5-Tim1
-* **Analizirana metoda:** `RacunController.Create()` 
+* **Analizirana metoda:** `RacunController.Create(Korisnik korisnik)` 
 
 
 > **Napomena za studente:** Popunjavajte isključivo polja označena u uglastim zagradama `[...]`. Držite se ograničenja broja rečenica - duži generički tekstovi se neće čitati niti bodovati. Svi dokazi (slike, logovi) moraju biti commitovani u repozitorij u folderu `/dodatak_izvjestaju/ime_studenta`.
