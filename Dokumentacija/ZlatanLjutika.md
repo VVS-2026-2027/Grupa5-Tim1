@@ -119,26 +119,29 @@ Sve iteracije u odnosu na baseline imaju vrijednost McCabe metrike 7, umjesto 8 
 
 ## 4. Refaktoring
 
- **Finalni Git commit hash (nakon refaktoringa):** `[unijeti hash]`
+ **Finalni Git commit hash (nakon refaktoringa):** `d9c44fd`
 
 ### 4.1. Pregled refaktoring koraka po checklisti
 
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
-| **1.** | `Replace Magic Number` | `Magični brojevi` | `Uvedene konstante za veličinu buffer-a i poruke grešaka za prekratke šifre` |
-| **2.** | `Data Level Refactorings` | `Stavka 1 - Preduga metoda]` | `[Izdvojen blok za validaciju u zasebnu metodu]` |
-| **3.** | `[...]` | `[...]` | `[...]` |
+| **1.** | `Rename a variable with a clearer or more informative name` | `Data Level Refactorings` | `BufferSize je preimenovan u LakeSifreReadBufferSize radi jasnijeg značenja.` |
+| **2.** | `Combine similar routines by parameterizing them` | `Routine Level Refactorings` | `Create, Create1, Create2 i Create3 koriste zajednički CreateCoreAsync, kojem prosljeđuju statički keširan delegate za svoj lookup.` |
+| **3.** | `Extract a routine; Separate query operations from modification operations` | `Routine Level Refactorings` | `Provjera šifre je izdvojena u lookup funkcije, a zajedničko kreiranje Identity korisnika u CreateIdentityUserAsync.` |
+| **4.** | `Return as soon as you know the answer instead of assigning a return value within nested if-then-else statements; Consolidate fragments that are duplicated within different parts of a conditional` | `Statement Level Refactorings` | `CreateCoreAsync koristi rane povratke, a RejectWeakPassword centralizira zajedničku ModelState grešku.` |
+| **5.** | `Replace a magic number with a named constant` | `Data Level Refactorings` | `u iteraciji 3 kapacitet 100_000 dobio je naziv LakeSifreExpectedCount, umjesto da ostane neobjašnjen broj u konstruktoru skupa.` |
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
 
 | Metrika (Code Metrics) | Poslije Code Tuninga (Faza 3) | Poslije Refaktoringa (Faza 4) | Promjena ($\Delta$) |
 | :--- | :---: | :---: | :---: |
-| **Ciklomatska kompleksnost ($V(G)$)** | `[broj]` | `[broj]` | `[npr. -4]` |
-| **Broj linija koda (LOC)** | `[broj]` | `[broj]` | `[npr. -12]` |
-| **Indeks održavanja (MI)** | `[broj]` | `[broj]` | `[npr. +15]` |
+| **Ciklomatska kompleksnost ($V(G)$), Create3** | `7` | `1` | `−6` |
+| **Broj linija koda (LOC), Create3** | `23` | `2` | `−21` |
+| **Indeks održavanja (MI), Create3** | `49.31` | `86.98` | `+37.67` |
 
  **Screenshot finalnog stanja Code Metrics alata:**
-  `(slika)`
+  ![CodeMetricSS](dodatak_izvjestaju/zlatan_ljutika/FinalniCodeMetricSS.png)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** `[Kako je refaktoring utjecao na čitljivost i metrike?]`
+ **Kratka analiza (maksimalno 3 rečenice):** 
+ `Ciklomatsku kompleksnost je drastično smanjio, dok je MI drastično povečao na večini novonastalih metoda, ali te metode se sastoje od 1 linije. Glavna logika se sad umjesto u Create(Korinsik) nalazi u CreateCoreAsync(Korisnik, Func<RacunController, string, bool> weakPasswordCheck) koja je sada mnogo čitljivija od stare Create(Korisnik) metode.`
