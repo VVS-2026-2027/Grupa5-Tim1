@@ -49,6 +49,7 @@ P5 (): 1 -> 2 -> (3 -> 4) -> 6 -> 7 -> 8 -> 12 -> 13 -> 14 -> 15 -> 16 -> KRAJ
 
 P6 (): 1 -> 2 -> (3 -> 4) -> 6 -> 7 -> 8 -> 12 -> 13 -> 15 -> 16 ->
 -->
+<!--
 P1 (Model nije validan): 1 -> kraj
 
 P2 (Šifra je prejednostavna): 1 -> 2 -> (3 -> 4) -> 5 -> kraj
@@ -62,7 +63,22 @@ P5 (): 1-> 2 -> 3 -> 6 -> 7 -> 8 -> 12 -> 14 -> 15 -> 16 -> 17 -> kraj
 P6 (): 1-> 2 -> 3 -> 6 -> 7 -> 8 -> 12 -> 15 -> 16 -> kraj
 
 P7 (): 1-> 2 -> 3 -> 6 -> 7 -> 8 -> 12 -> 15 -> 16 -> 17 -> kraj
+-->
+P1 (ModelState nije validan): 1 -> 17 -> Kraj
 
+P2 (Šifra je jednostavna i pronađena je u listi lakih šifri): 1 -> 2 -> 3 -> 4 -> 5 -> Kraj
+
+P3 (Šifra nije pronađena u prvoj iteraciji, ali petlja se završava): 1 -> 2 -> 3 -> 4 -> 5 -> Kraj
+
+P4 (Šifra je pronađena nakon jedne iteracije): 1 -> 2 -> 3 -> 2 -> 3 -> 4 -> 5 -> Kraj
+
+P5 (Kreiranje korisnika nije uspjelo): 1 -> 2 -> 3 -> 2 -> 6 -> 7 -> 8 -> 16 -> 17 -> Kraj
+
+P6 (Kreiranje korisnika je uspjelo, korisnik postoji i dodijeljena mu je uloga): 1 -> 2 -> 3 -> 2 -> 6 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 13 -> 14 -> 15 -> Kraj
+
+P7 (Kreiranje korisnika je uspjelo, ali korisnik nije pronađen u bazi): 
+
+P8 (Kreiranje korisnika je uspjelo i uloga je dodijeljena): 
 
 
 
