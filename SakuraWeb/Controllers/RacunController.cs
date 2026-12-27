@@ -26,6 +26,10 @@ namespace SakuraWeb.Controllers
 
         private const string LakeSifreFilePath = "../Properties/Pwdb_top-100000.txt";
         private const int LakeSifreExpectedCount = 100_000;
+
+        private const int LakeSifreReadBufferSize = 128;
+        private const string WeakPasswordModelStateKey = "lozinka";
+        private const string WeakPasswordErrorMessage = "Šifra je previše jednostavna. Odaberite drugu šifru.";
         private readonly Lazy<List<string>> LakeSifre;
         private readonly Lazy<HashSet<string>> LakeSifreLookup1;
         private static readonly Lazy<HashSet<string>> LakeSifreLookup2 = new(
@@ -35,12 +39,17 @@ namespace SakuraWeb.Controllers
             () => InitLakeSifre3(LakeSifreFilePath),
             LazyThreadSafetyMode.ExecutionAndPublication);
 
+        private static readonly Func<RacunController, string, bool> BaselineWeakPasswordCheck = ContainsWeakPasswordInList;
+        private static readonly Func<RacunController, string, bool> HashSetWeakPasswordCheck1 = ContainsWeakPasswordLookup1;
+        private static readonly Func<RacunController, string, bool> ProcessHashSetWeakPasswordCheck2 = ContainsWeakPasswordLookup2;
+        private static readonly Func<RacunController, string, bool> DirectHashSetWeakPasswordCheck3 = ContainsWeakPasswordLookup3;
+
         private static List<string> InitLakeSifre(string SifreFile)
         {
             var LakeSifre = new List<string>();
-            const Int32 BufferSize = 128;
+
             using (var fileStream = System.IO.File.OpenRead(SifreFile))
-            using (var streamReader = new StreamReader(fileStream, Encoding.UTF8, true, BufferSize))
+            using (var streamReader = new StreamReader(fileStream, Encoding.UTF8, true, LakeSifreReadBufferSize))
             {
                 String line;
                 while ((line = streamReader.ReadLine()) != null)
@@ -59,9 +68,8 @@ namespace SakuraWeb.Controllers
         private static HashSet<string> InitLakeSifre3(string SifreFile)
         {
             var LakeSifre = new HashSet<string>(LakeSifreExpectedCount, StringComparer.Ordinal);
-            const Int32 BufferSize = 128;
             using (var fileStream = System.IO.File.OpenRead(SifreFile))
-            using (var streamReader = new StreamReader(fileStream, Encoding.UTF8, true, BufferSize))
+            using (var streamReader = new StreamReader(fileStream, Encoding.UTF8, true, LakeSifreReadBufferSize))
             {
                 string? line;
                 while ((line = streamReader.ReadLine()) != null)
@@ -125,207 +133,90 @@ namespace SakuraWeb.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Administrator")]
-        public async Task<IActionResult> Create([Bind("korisnickoIme,emailAdresa,lozinka,ulogaKorisnika")] Korisnik korisnik)
-        {
-            if (ModelState.IsValid)
-            {
-                // Provjera da li je šifra jednostavna
-                foreach (string LakaSifra in LakeSifre.Value)
-                {
-                    if (korisnik.lozinka == LakaSifra)
-                    {
-                        ModelState.AddModelError(
-                            "lozinka",
-                            "Šifra je previše jednostavna. Odaberite drugu šifru."
-                        );
-
-                        return View(korisnik);
-                    }
-                }
-
-                // Sync custom fields to IdentityUser fields
-                korisnik.UserName = korisnik.korisnickoIme;
-                korisnik.Email = korisnik.emailAdresa;
-                korisnik.EmailConfirmed = true; // Employee emails don't need confirmation
-                korisnik.jePretplacenNaNewsletter = false; // Employees don't subscribe to newsletter
-
-                // Create user with hashed password using UserManager
-                var result = await _userManager.CreateAsync(korisnik, korisnik.lozinka);
-
-                if (result.Succeeded)
-                {
-                    // Fetch the user back from DB to get the actual hashed password
-                    var createdUser = await _userManager.FindByIdAsync(korisnik.Id);
-                    if (createdUser != null)
-                    {
-                        // Copy the hashed password from DB to lozinka field
-                        createdUser.lozinka = createdUser.PasswordHash;
-                        await _userManager.UpdateAsync(createdUser);
-                    }
-
-                    // Assign "Frizer" role (if the role exists)
-                    if (!string.IsNullOrEmpty(korisnik.ulogaKorisnika.ToString()))
-                    {
-                        await _userManager.AddToRoleAsync(korisnik, korisnik.ulogaKorisnika.ToString());
-                    }
-
-                    return RedirectToAction(nameof(Index));
-                }
-
-                // Add error messages if user creation failed
-                foreach (var error in result.Errors)
-                {
-                    ModelState.AddModelError(string.Empty, error.Description);
-                }
-            }
-            return View(korisnik);
-        }
+        public Task<IActionResult> Create([Bind("korisnickoIme,emailAdresa,lozinka,ulogaKorisnika")] Korisnik korisnik) =>
+            CreateCoreAsync(korisnik, BaselineWeakPasswordCheck);
 
         // Iteracija 1: koristi HashSet lookup umjesto linearnog prolaska kroz LakeSifre.
         [NonAction]
-        public async Task<IActionResult> Create1([Bind("korisnickoIme,emailAdresa,lozinka,ulogaKorisnika")] Korisnik korisnik)
-        {
-            if (ModelState.IsValid)
-            {
-                if (LakeSifreLookup1.Value.Contains(korisnik.lozinka))
-                {
-                    ModelState.AddModelError(
-                        "lozinka",
-                        "Šifra je previše jednostavna. Odaberite drugu šifru."
-                    );
-
-                    return View(korisnik);
-                }
-
-                korisnik.UserName = korisnik.korisnickoIme;
-                korisnik.Email = korisnik.emailAdresa;
-                korisnik.EmailConfirmed = true;
-                korisnik.jePretplacenNaNewsletter = false;
-
-                var result = await _userManager.CreateAsync(korisnik, korisnik.lozinka);
-
-                if (result.Succeeded)
-                {
-                    var createdUser = await _userManager.FindByIdAsync(korisnik.Id);
-                    if (createdUser != null)
-                    {
-                        createdUser.lozinka = createdUser.PasswordHash;
-                        await _userManager.UpdateAsync(createdUser);
-                    }
-
-                    if (!string.IsNullOrEmpty(korisnik.ulogaKorisnika.ToString()))
-                    {
-                        await _userManager.AddToRoleAsync(korisnik, korisnik.ulogaKorisnika.ToString());
-                    }
-
-                    return RedirectToAction(nameof(Index));
-                }
-
-                foreach (var error in result.Errors)
-                {
-                    ModelState.AddModelError(string.Empty, error.Description);
-                }
-            }
-
-            return View(korisnik);
-        }
+        public Task<IActionResult> Create1([Bind("korisnickoIme,emailAdresa,lozinka,ulogaKorisnika")] Korisnik korisnik) =>
+            CreateCoreAsync(korisnik, HashSetWeakPasswordCheck1);
 
         // Iteracija 2: Lazy<HashSet> procesa učitava password listu tek pri prvoj provjeri i kešira je.
         [NonAction]
-        public async Task<IActionResult> Create2([Bind("korisnickoIme,emailAdresa,lozinka,ulogaKorisnika")] Korisnik korisnik)
-        {
-            if (ModelState.IsValid)
-            {
-                if (LakeSifreLookup2.Value.Contains(korisnik.lozinka))
-                {
-                    ModelState.AddModelError(
-                        "lozinka",
-                        "Šifra je previše jednostavna. Odaberite drugu šifru."
-                    );
-
-                    return View(korisnik);
-                }
-
-                korisnik.UserName = korisnik.korisnickoIme;
-                korisnik.Email = korisnik.emailAdresa;
-                korisnik.EmailConfirmed = true;
-                korisnik.jePretplacenNaNewsletter = false;
-
-                var result = await _userManager.CreateAsync(korisnik, korisnik.lozinka);
-
-                if (result.Succeeded)
-                {
-                    var createdUser = await _userManager.FindByIdAsync(korisnik.Id);
-                    if (createdUser != null)
-                    {
-                        createdUser.lozinka = createdUser.PasswordHash;
-                        await _userManager.UpdateAsync(createdUser);
-                    }
-
-                    if (!string.IsNullOrEmpty(korisnik.ulogaKorisnika.ToString()))
-                    {
-                        await _userManager.AddToRoleAsync(korisnik, korisnik.ulogaKorisnika.ToString());
-                    }
-
-                    return RedirectToAction(nameof(Index));
-                }
-
-                foreach (var error in result.Errors)
-                {
-                    ModelState.AddModelError(string.Empty, error.Description);
-                }
-            }
-
-            return View(korisnik);
-        }
+        public Task<IActionResult> Create2([Bind("korisnickoIme,emailAdresa,lozinka,ulogaKorisnika")] Korisnik korisnik) =>
+            CreateCoreAsync(korisnik, ProcessHashSetWeakPasswordCheck2);
 
         // Iteracija 3: puni se unaprijed dimenzionirani HashSet direktno iz toka, bez posredne liste.
         [NonAction]
-        public async Task<IActionResult> Create3([Bind("korisnickoIme,emailAdresa,lozinka,ulogaKorisnika")] Korisnik korisnik)
+        public Task<IActionResult> Create3([Bind("korisnickoIme,emailAdresa,lozinka,ulogaKorisnika")] Korisnik korisnik) =>
+            CreateCoreAsync(korisnik, DirectHashSetWeakPasswordCheck3);
+
+        private async Task<IActionResult> CreateCoreAsync(
+            Korisnik korisnik,
+            Func<RacunController, string, bool> weakPasswordCheck)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                if (LakeSifreLookup3.Value.Contains(korisnik.lozinka))
-                {
-                    ModelState.AddModelError(
-                        "lozinka",
-                        "Šifra je previše jednostavna. Odaberite drugu šifru."
-                    );
+                return View(korisnik);
+            }
 
-                    return View(korisnik);
-                }
+            if (weakPasswordCheck(this, korisnik.lozinka))
+            {
+                return RejectWeakPassword(korisnik);
+            }
 
-                korisnik.UserName = korisnik.korisnickoIme;
-                korisnik.Email = korisnik.emailAdresa;
-                korisnik.EmailConfirmed = true;
-                korisnik.jePretplacenNaNewsletter = false;
+            return await CreateIdentityUserAsync(korisnik);
+        }
 
-                var result = await _userManager.CreateAsync(korisnik, korisnik.lozinka);
+        private IActionResult RejectWeakPassword(Korisnik korisnik)
+        {
+            ModelState.AddModelError(WeakPasswordModelStateKey, WeakPasswordErrorMessage);
+            return View(korisnik);
+        }
 
-                if (result.Succeeded)
-                {
-                    var createdUser = await _userManager.FindByIdAsync(korisnik.Id);
-                    if (createdUser != null)
-                    {
-                        createdUser.lozinka = createdUser.PasswordHash;
-                        await _userManager.UpdateAsync(createdUser);
-                    }
+        private static bool ContainsWeakPasswordInList(RacunController controller, string password) =>
+            controller.LakeSifre.Value.Contains(password);
 
-                    if (!string.IsNullOrEmpty(korisnik.ulogaKorisnika.ToString()))
-                    {
-                        await _userManager.AddToRoleAsync(korisnik, korisnik.ulogaKorisnika.ToString());
-                    }
+        private static bool ContainsWeakPasswordLookup1(RacunController controller, string password) =>
+            controller.LakeSifreLookup1.Value.Contains(password);
 
-                    return RedirectToAction(nameof(Index));
-                }
+        private static bool ContainsWeakPasswordLookup2(RacunController controller, string password) =>
+            LakeSifreLookup2.Value.Contains(password);
 
+        private static bool ContainsWeakPasswordLookup3(RacunController controller, string password) =>
+            LakeSifreLookup3.Value.Contains(password);
+
+        private async Task<IActionResult> CreateIdentityUserAsync(Korisnik korisnik)
+        {
+            korisnik.UserName = korisnik.korisnickoIme;
+            korisnik.Email = korisnik.emailAdresa;
+            korisnik.EmailConfirmed = true;
+            korisnik.jePretplacenNaNewsletter = false;
+
+            var result = await _userManager.CreateAsync(korisnik, korisnik.lozinka);
+            if (!result.Succeeded)
+            {
                 foreach (var error in result.Errors)
                 {
                     ModelState.AddModelError(string.Empty, error.Description);
                 }
+
+                return View(korisnik);
             }
 
-            return View(korisnik);
+            var createdUser = await _userManager.FindByIdAsync(korisnik.Id);
+            if (createdUser != null)
+            {
+                createdUser.lozinka = createdUser.PasswordHash;
+                await _userManager.UpdateAsync(createdUser);
+            }
+
+            if (!string.IsNullOrEmpty(korisnik.ulogaKorisnika.ToString()))
+            {
+                await _userManager.AddToRoleAsync(korisnik, korisnik.ulogaKorisnika.ToString());
+            }
+
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: Racun/Edit/5
