@@ -105,7 +105,7 @@ P7 (Uspješno kreiranje, FindByIdAsync vraća null, uloga postoji): 1 -> 2 -> (3
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
 | **0. Baseline (prije tuninga)** | `e01f993` | Početno stanje metode | ` 226.545 us` | `1.19 KB` | `8` | `49` |
 | **1. HashSet lookup** | `26e3295` | `Array se zamjenio s HashMap` | `3.555 us` | `1.19 KB` | `7` | `49` |
-| **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **2. Lazy evaluation + procesni cache** | `0cc8491` | `Create2 koristi thread-safe Lazy<HashSet>; konstruktor ne učitava listu` | `Create1 13.696 ms → Create2 4.253 us` | `8,090.6 KB → 1.77 KB` | `7` | `49` |
 | **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
