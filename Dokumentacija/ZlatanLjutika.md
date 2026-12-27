@@ -96,7 +96,7 @@ P7 (Uspješno kreiranje, FindByIdAsync vraća null, uloga postoji): 1 -> 2 -> (3
 
 ## 3. Code Tuning (Optimizacija performansi)
 
- **Alat korišten za mjerenje:** `[npr. BenchmarkDotNet / Stopwatch (navesti broj iteracija)]`
+ **Alat korišten za mjerenje:** `BenchmarkDotNet`
 
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
@@ -106,11 +106,14 @@ P7 (Uspješno kreiranje, FindByIdAsync vraća null, uloga postoji): 1 -> 2 -> (3
 | **0. Baseline (prije tuninga)** | `e01f993` | Početno stanje metode | ` 226.545 us` | `1.19 KB` | `8` | `49` |
 | **1. HashSet lookup** | `26e3295` | `Array se zamjenio s HashMap` | `3.555 us` | `1.19 KB` | `7` | `49` |
 | **2. Lazy evaluation + procesni cache** | `0cc8491` | `Create2 koristi thread-safe Lazy<HashSet>; konstruktor ne učitava listu` | `Create1 13.696 ms → Create2 4.253 us` | `8,090.6 KB → 1.77 KB` | `7` | `49` |
-| **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **3. Predodređeni kapacitet** | `012e4c2` | `Create3 koristi Lazy skup; InitLakeSifre3 puni HashSet kapaciteta 100.000 bez privremene liste` | `InitLakeSifre2 10.313 ms → InitLakeSifre3 11.774 ` | `7.90 MB → 5.89 MB` | `7` | `49` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
- **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
- **Kratka analiza (maksimalno 4 rečenice):** `[Prokomentarisati utjecaj tuninga na brzinu/memoriju i objasniti zašto je došlo do promjene McCabe metrike i Indeksa održavanja.]`
+ **Git commit hash sa implementiranim promjenama:** `012e4c2`
+ **Kratka analiza (maksimalno 4 rečenice):** `
+Veliku razliku u vremenskim perfrmansama je učinila iteracija, koja je implementirala Heširanje kroz hashMap i postigla ubrzanje od 62.23 puta. Lazy evaluation je postigao slične rezultate po pitanju vremenskog i memorijskog utroška, čak i malo sporije i zauzima malo više memorije u odnosu na obicnu HashMap-u nakon prvog paljenja. Predodređena alokacija kapaciteta je pogoršala vremenske i memorijske performanseperformanse.
+Sve iteracije u odnosu na baseline imaju vrijednost McCabe metrike 7, umjesto 8 i MI je svima bio pribliznono isti oko 49.
+ `
 
 ---
 
