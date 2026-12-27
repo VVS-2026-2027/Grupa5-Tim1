@@ -188,8 +188,6 @@ Ostala opterećenja (Mean / Allocated):
 
 ### 4.1. Pregled refaktoring koraka po checklisti 
 
-### 4.1. Pregled refaktoring koraka po checklisti 
-
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
 | **1.** | Extract a routine (Izdvojiti metodu), commit `0e5a7c0` | Extract a routine (Routine Level Refactorings); A loop is too long or too deeply nested | Petlje `foreach`/`for` za računanje 30-minutnih slotova izdvojene iz `ZauzetiTermini`. |
@@ -218,4 +216,5 @@ Na nivou klase `RezervacijaController`: CC 55 → 56, MI 57 → 58, LOC 444 → 
   ![Finalno stanje](dodatak_izvjestaju/amela_obhodas/refaktoring_2_zavrsno.png)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** Izdvajanjem algoritma preračunavanja iz metode koja pristupa bazi $V(G)$ metode `ZauzetiTermini` pao je sa 7 na 5, a MI porastao sa 52 na 57, uz kraću metodu (42 → 32 linije) i novu metodu s MI = 64 koja ne zavisi od baze. Zbirne metrike klase blago rastu (CC 55 → 56), jer dekompozicija ne uklanja uslove grananja, već ih raspoređuje na manje cjeline sa 5 i 3 putanje umjesto 7. Rezultat je čitljiviji, modularniji i lakše testabilan kod uz potpuno očuvano ponašanje.
+
+**Kratka analiza (maksimalno 3 rečenice):** Izdvajanjem algoritma preračunavanja iz metode koja pristupa bazi $V(G)$ metode `ZauzetiTermini` pao je sa 7 na 5, a MI porastao sa 52 na 57, uz kraću metodu (42 → 32 linije) i novu metodu s MI = 64 koja ne zavisi od baze. Zbirne metrike klase blago rastu (CC 55 → 56), jer dekompozicija ne uklanja uslove grananja, već ih raspoređuje na manje cjeline sa 5 i 3 putanje umjesto 7. Rezultat je čitljiviji, modularniji i lakše testabilan kod uz potpuno očuvano ponašanje.
