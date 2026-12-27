@@ -26,6 +26,9 @@ namespace SakuraWeb.Controllers
 
         private const string LakeSifreFilePath = "../Properties/Pwdb_top-100000.txt";
         private const int LakeSifreExpectedCount = 100_000;
+
+        const Int32 BufferSize = 128;
+        private const string ErrorLaganaSifra = "lozinka", ErrorLaganaSifraPoruka = "Šifra je previše jednostavna. Odaberite drugu šifru.";
         private readonly Lazy<List<string>> LakeSifre;
         private readonly Lazy<HashSet<string>> LakeSifreLookup1;
         private static readonly Lazy<HashSet<string>> LakeSifreLookup2 = new(
@@ -38,7 +41,7 @@ namespace SakuraWeb.Controllers
         private static List<string> InitLakeSifre(string SifreFile)
         {
             var LakeSifre = new List<string>();
-            const Int32 BufferSize = 128;
+            
             using (var fileStream = System.IO.File.OpenRead(SifreFile))
             using (var streamReader = new StreamReader(fileStream, Encoding.UTF8, true, BufferSize))
             {
@@ -59,7 +62,6 @@ namespace SakuraWeb.Controllers
         private static HashSet<string> InitLakeSifre3(string SifreFile)
         {
             var LakeSifre = new HashSet<string>(LakeSifreExpectedCount, StringComparer.Ordinal);
-            const Int32 BufferSize = 128;
             using (var fileStream = System.IO.File.OpenRead(SifreFile))
             using (var streamReader = new StreamReader(fileStream, Encoding.UTF8, true, BufferSize))
             {
@@ -135,8 +137,8 @@ namespace SakuraWeb.Controllers
                     if (korisnik.lozinka == LakaSifra)
                     {
                         ModelState.AddModelError(
-                            "lozinka",
-                            "Šifra je previše jednostavna. Odaberite drugu šifru."
+                            ErrorLaganaSifra,
+                            ErrorLaganaSifraPoruka
                         );
 
                         return View(korisnik);
@@ -190,8 +192,8 @@ namespace SakuraWeb.Controllers
                 if (LakeSifreLookup1.Value.Contains(korisnik.lozinka))
                 {
                     ModelState.AddModelError(
-                        "lozinka",
-                        "Šifra je previše jednostavna. Odaberite drugu šifru."
+                        ErrorLaganaSifra,
+                        ErrorLaganaSifraPoruka
                     );
 
                     return View(korisnik);

@@ -125,8 +125,8 @@ Sve iteracije u odnosu na baseline imaju vrijednost McCabe metrike 7, umjesto 8 
 
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
-| **1.** | `[npr. Extract Method]` | `[npr. Stavka 4 - Preduga metoda]` | `[Izdvojen blok za validaciju u zasebnu metodu]` |
-| **2.** | `[npr. Replace Magic Number]` | `[npr. Stavka 12 - Magični brojevi]` | `[Uvedene konstante za koeficijente]` |
+| **1.** | `Replace Magic Number` | `Magični brojevi` | `Uvedene konstante za veličinu buffer-a i poruke grešaka za prekratke šifre` |
+| **2.** | `Data Level Refactorings` | `Stavka 1 - Preduga metoda]` | `[Izdvojen blok za validaciju u zasebnu metodu]` |
 | **3.** | `[...]` | `[...]` | `[...]` |
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
