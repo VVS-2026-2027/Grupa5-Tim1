@@ -84,7 +84,13 @@ public class RacunControllerTests
             BindingFlags.Instance | BindingFlags.NonPublic);
 
         Assert.NotNull(field);
-        var weakPasswords = Assert.IsType<List<string>>(field.GetValue(controller));
+        var loadedPasswords = field.GetValue(controller);
+        var weakPasswords = loadedPasswords switch
+        {
+            List<string> list => list,
+            Lazy<List<string>> lazy => lazy.Value,
+            _ => throw new InvalidOperationException("LakeSifre nije inicijalizirana kao lista ili Lazy<List<string>>.")
+        };
         weakPasswords.Clear();
         weakPasswords.AddRange(passwords);
     }
@@ -97,7 +103,29 @@ public class RacunControllerTests
         ulogaKorisnika = Uloga.Frizer
     };
 
-    // White-box: branch/decision case for Details; null id takes the NotFound return (outside Create coverage).
+    // White-box: lazy evaluation; konstruktor ne čita fajl dok se LakeSifre ne zatraži.
+    [Fact]
+    public void RacunControllerConstructor_DefersWeakPasswordLoading()
+    {
+        using var db = TestContext.Create();
+        var controller = CreateController(db, CreateManager().Object);
+        var field = typeof(RacunController).GetField(
+            "LakeSifre",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        Assert.NotNull(field);
+        var weakPasswords = Assert.IsType<Lazy<List<string>>>(field.GetValue(controller));
+        Assert.False(weakPasswords.IsValueCreated);
+
+        var lookupField = typeof(RacunController).GetField(
+            "LakeSifreLookup1",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.NotNull(lookupField);
+        var weakPasswordLookup = Assert.IsType<Lazy<HashSet<string>>>(lookupField.GetValue(controller));
+        Assert.False(weakPasswordLookup.IsValueCreated);
+    }
+
+    // White-box: slučaj grananja za Details; null id vraća NotFound (izvan pokrivenosti Create).
     [Fact]
     public async Task Details_ReturnsNotFoundForNullId()
     {
@@ -110,7 +138,7 @@ public class RacunControllerTests
         Assert.IsType<NotFoundResult>(result);
     }
 
-    // White-box: branch/decision case for Details; an unknown id takes the user-not-found return (outside Create coverage).
+    // White-box: slučaj grananja za Details; nepoznat id vraća NotFound (izvan pokrivenosti Create).
     [Fact]
     public async Task Details_ReturnsNotFoundForUnknownUser()
     {
@@ -124,7 +152,7 @@ public class RacunControllerTests
         Assert.IsType<NotFoundResult>(result);
     }
 
-    // White-box: branch/decision coverage; P1 invalid ModelState returns View before CreateAsync.
+    // White-box: pokrivenost grananja/odluka; nevažeći ModelState vraća View prije CreateAsync.
     [Fact]
     public async Task Create_InvalidModel_ReturnsView()
     {
@@ -150,7 +178,7 @@ public class RacunControllerTests
             Times.Never);
     }
 
-    // White-box: foreach/branch coverage; P2 each specified corpus password matches and exits early.
+    // White-box: pokrivenost foreach/grananja; svaka navedena slaba šifra se prepoznaje i prekida obradu.
     [Theory]
     [InlineData("123456")]
     [InlineData("123456789")]
@@ -173,7 +201,7 @@ public class RacunControllerTests
             Times.Never);
     }
 
-    // White-box: loop coverage; P3 has an empty LakeSifre list and CreateAsync returns no errors.
+    // White-box: pokrivenost petlje; prazna LakeSifre lista dopušta nastavak, a CreateAsync vraća bez grešaka.
     [Fact]
     public async Task Create_IdentityCreationFailsWithoutErrors_ReturnsView()
     {
@@ -192,7 +220,7 @@ public class RacunControllerTests
         Assert.Equal(0, controller.ModelState.ErrorCount);
     }
 
-    // White-box: loop/branch coverage; P4 misses two passwords and processes one or two Identity errors.
+    // White-box: pokrivenost petlje/grananja; šifre se ne podudaraju, pa se obrade jedna ili dvije Identity greške.
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -219,7 +247,7 @@ public class RacunControllerTests
         Assert.Equal(identityErrors.Select(error => error.Description), actualErrors);
     }
 
-    // White-box: branch/path coverage; P5 FindByIdAsync finds the new user, updates its hash, then assigns role.
+    // White-box: pokrivenost grane/puta; FindByIdAsync pronalazi korisnika, ažurira hash i dodjeljuje ulogu.
     [Fact]
     public async Task Create_ValidUserFoundAfterCreation_UpdatesHashAndAssignsRole()
     {
@@ -258,7 +286,56 @@ public class RacunControllerTests
         manager.Verify(item => item.AddToRoleAsync(user, "Frizer"), Times.Once);
     }
 
-    // White-box: branch/path coverage; P7 FindByIdAsync returns null, skips hash update, then assigns role.
+    // White-box: iteracija 2, Lazy<HashSet> se inicijalizira pri prvoj provjeri; slaba šifra se odbija.
+    [Theory]
+    [InlineData("123456")]
+    [InlineData("123456789")]
+    [InlineData("freeze1")]
+    public async Task Create2_WeakPassword_ReturnsViewWithoutCreatingUser(string weakPassword)
+    {
+        await using var db = TestContext.Create();
+        var manager = CreateManager();
+        var controller = CreateController(db, manager.Object);
+
+        var result = await controller.Create2(ValidUser(weakPassword));
+
+        Assert.IsType<ViewResult>(result);
+        Assert.Contains(
+            controller.ModelState["lozinka"]!.Errors,
+            error => error.ErrorMessage.Contains("jednostavna", StringComparison.OrdinalIgnoreCase));
+        manager.Verify(
+            item => item.CreateAsync(It.IsAny<Korisnik>(), It.IsAny<string>()),
+            Times.Never);
+    }
+
+    // White-box: iteracija 2; promašaj u cache-u za važeću šifru nastavlja kreiranje i dodjelu uloge.
+    [Fact]
+    public async Task Create2_ValidUserNotFoundAfterCreation_AssignsRoleAndRedirects()
+    {
+        await using var db = TestContext.Create();
+        var manager = CreateManager();
+        manager
+            .Setup(item => item.CreateAsync(It.IsAny<Korisnik>(), It.IsAny<string>()))
+            .ReturnsAsync(IdentityResult.Success);
+        manager
+            .Setup(item => item.FindByIdAsync(It.IsAny<string>()))
+            .ReturnsAsync((Korisnik?)null);
+        manager
+            .Setup(item => item.AddToRoleAsync(It.IsAny<Korisnik>(), It.IsAny<string>()))
+            .ReturnsAsync(IdentityResult.Success);
+
+        var controller = CreateController(db, manager.Object);
+        var user = ValidUser("__Create2_benchmark_not_weak__");
+
+        var result = await controller.Create2(user);
+
+        var redirect = Assert.IsType<RedirectToActionResult>(result);
+        Assert.Equal(nameof(RacunController.Index), redirect.ActionName);
+        manager.Verify(item => item.CreateAsync(user, user.lozinka), Times.Once);
+        manager.Verify(item => item.AddToRoleAsync(user, "Frizer"), Times.Once);
+    }
+
+    // White-box: pokrivenost grane/puta; FindByIdAsync vraća null, preskače ažuriranje hasha i dodjeljuje ulogu.
     [Fact]
     public async Task Create_ValidUserNotFoundAfterCreation_AssignsRoleAndRedirects()
     {
@@ -296,7 +373,7 @@ public class RacunControllerTests
             Times.Once);
     }
 
-    // White-box: branch/decision case for ResetPassword; an unknown id returns NotFound (outside Create coverage).
+    // White-box: slučaj grananja za ResetPassword; nepoznat id vraća NotFound (izvan pokrivenosti Create).
     [Fact]
     public async Task ResetPassword_UnknownUser_ReturnsNotFound()
     {

@@ -13,6 +13,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using System.Text;
+using System.Threading;
 using System.Runtime.InteropServices.Swift;
 
 namespace SakuraWeb.Controllers
@@ -23,10 +24,14 @@ namespace SakuraWeb.Controllers
         private readonly UserManager<Korisnik> _userManager;
         private readonly IEmailSender _emailSender;
 
-        private readonly List<string> LakeSifre;
-        private readonly HashSet<string> LakeSifreLookup1;
+        private const string LakeSifreFilePath = "../Properties/Pwdb_top-100000.txt";
+        private readonly Lazy<List<string>> LakeSifre;
+        private readonly Lazy<HashSet<string>> LakeSifreLookup1;
+        private static readonly Lazy<HashSet<string>> LakeSifreLookup2 = new(
+            () => InitLakeSifre2(LakeSifreFilePath),
+            LazyThreadSafetyMode.ExecutionAndPublication);
 
-        private List<string> InitLakeSifre(string SifreFile)
+        private static List<string> InitLakeSifre(string SifreFile)
         {
             var LakeSifre = new List<string>();
             const Int32 BufferSize = 128;
@@ -42,13 +47,22 @@ namespace SakuraWeb.Controllers
             return LakeSifre;
         }
 
+        private static HashSet<string> InitLakeSifre2(string SifreFile)
+        {
+            return new HashSet<string>(InitLakeSifre(SifreFile), StringComparer.Ordinal);
+        }
+
         public RacunController(ApplicationDbContext context, UserManager<Korisnik> userManager, IEmailSender emailSender)
         {
             _context = context;
             _userManager = userManager;
             _emailSender = emailSender;
-            LakeSifre = InitLakeSifre("../Properties/Pwdb_top-100000.txt");
-            LakeSifreLookup1 = new HashSet<string>(LakeSifre, StringComparer.Ordinal);
+            LakeSifre = new Lazy<List<string>>(
+                () => InitLakeSifre(LakeSifreFilePath),
+                LazyThreadSafetyMode.ExecutionAndPublication);
+            LakeSifreLookup1 = new Lazy<HashSet<string>>(
+                () => new HashSet<string>(LakeSifre.Value, StringComparer.Ordinal),
+                LazyThreadSafetyMode.ExecutionAndPublication);
         }
 
         // GET: Racun
@@ -95,7 +109,7 @@ namespace SakuraWeb.Controllers
             if (ModelState.IsValid)
             {
                 // Provjera da li je šifra jednostavna
-                foreach (string LakaSifra in LakeSifre)
+                foreach (string LakaSifra in LakeSifre.Value)
                 {
                     if (korisnik.lozinka == LakaSifra)
                     {
@@ -152,7 +166,56 @@ namespace SakuraWeb.Controllers
         {
             if (ModelState.IsValid)
             {
-                if (LakeSifreLookup1.Contains(korisnik.lozinka))
+                if (LakeSifreLookup1.Value.Contains(korisnik.lozinka))
+                {
+                    ModelState.AddModelError(
+                        "lozinka",
+                        "Šifra je previše jednostavna. Odaberite drugu šifru."
+                    );
+
+                    return View(korisnik);
+                }
+
+                korisnik.UserName = korisnik.korisnickoIme;
+                korisnik.Email = korisnik.emailAdresa;
+                korisnik.EmailConfirmed = true;
+                korisnik.jePretplacenNaNewsletter = false;
+
+                var result = await _userManager.CreateAsync(korisnik, korisnik.lozinka);
+
+                if (result.Succeeded)
+                {
+                    var createdUser = await _userManager.FindByIdAsync(korisnik.Id);
+                    if (createdUser != null)
+                    {
+                        createdUser.lozinka = createdUser.PasswordHash;
+                        await _userManager.UpdateAsync(createdUser);
+                    }
+
+                    if (!string.IsNullOrEmpty(korisnik.ulogaKorisnika.ToString()))
+                    {
+                        await _userManager.AddToRoleAsync(korisnik, korisnik.ulogaKorisnika.ToString());
+                    }
+
+                    return RedirectToAction(nameof(Index));
+                }
+
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+            }
+
+            return View(korisnik);
+        }
+
+        // Iteracija 2: Lazy<HashSet> procesa učitava password listu tek pri prvoj provjeri i kešira je.
+        [NonAction]
+        public async Task<IActionResult> Create2([Bind("korisnickoIme,emailAdresa,lozinka,ulogaKorisnika")] Korisnik korisnik)
+        {
+            if (ModelState.IsValid)
+            {
+                if (LakeSifreLookup2.Value.Contains(korisnik.lozinka))
                 {
                     ModelState.AddModelError(
                         "lozinka",
