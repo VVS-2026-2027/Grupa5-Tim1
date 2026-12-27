@@ -104,7 +104,7 @@ P7 (Uspješno kreiranje, FindByIdAsync vraća null, uloga postoji): 1 -> 2 -> (3
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
 | **0. Baseline (prije tuninga)** | `e01f993` | Početno stanje metode | ` 226.545 us` | `1.19 KB` | `8` | `49` |
-| **1. [Naziv tehnike 1]** | `[hash]` | `Array se zamjenio s HashMap` | `3.555 us` | `1.19 KB` | `7` | `[broj]` |
+| **1. HashSet lookup** | `26e3295` | `Array se zamjenio s HashMap` | `3.555 us` | `1.19 KB` | `7` | `49` |
 | **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 | **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 
