@@ -188,12 +188,14 @@ Ostala opterećenja (Mean / Allocated):
 
 ### 4.1. Pregled refaktoring koraka po checklisti 
 
+### 4.1. Pregled refaktoring koraka po checklisti 
+
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
-| **1.** | Extract Method (rasterećenje metode), commit `0e5a7c0` | Improve in-use code; Improve recently-modified code | Petlje `foreach`/`for` za računanje 30-minutnih slotova izdvojene iz `ZauzetiTermini`. |
-| **2.** | Introduce Parameter Object (immutable `record`) + `IzracunajZauzeteSlotove`, commit `8ff19a2` | Start where there are no dependencies | Uveden `private sealed record RezervacijaZaObradu(DateTime VrijemeTermina, int TrajanjeUsluge)` u koji EF upit direktno projicira podatke, a algoritam je u statičkoj metodi `IzracunajZauzeteSlotove` koja ne zavisi od `_context`. |
-| **3.** | Testovi prije i poslije svake izmjene | Add tests before refactoring; Start and end with passing tests; Use separate version control commits | Svi testovi prolaze prije i poslije svakog koraka; refaktoring je u zasebnim commitovima. |
-| **4.** | Ograničenje obima | Abandon refactorings whose scope grows | Refaktorirane samo `ZauzetiTermini` i jedna pomoćna metoda; dupliciranje filtera u `Create` i `VratiCreateView` nije dirano. |
+| **1.** | Extract a routine (Izdvojiti metodu), commit `0e5a7c0` | Extract a routine (Routine Level Refactorings); A loop is too long or too deeply nested | Petlje `foreach`/`for` za računanje 30-minutnih slotova izdvojene iz `ZauzetiTermini`. |
+| **2.** | Replace a traditional record with a data class + Extract a routine, commit `8ff19a2` | Replace a traditional record with a data class (Data Level Refactorings); Related data items that are used together are not organized into classes; Separate query operations from modification operations | Uveden `private sealed record RezervacijaZaObradu(DateTime VrijemeTermina, int TrajanjeUsluge)` u koji EF upit direktno projicira podatke, a algoritam je u statičkoj metodi `IzracunajZauzeteSlotove` koja ne zavisi od `_context`. |
+| **3.** | Testovi prije i poslije svake izmjene | Spasiti kod kada se startuje sa refaktoringom; Napraviti česte tačke provjere; Raditi pojedinačno refaktoringe; Retest; Dodati testne slučajeve | Svi testovi prolaze prije i poslije svakog koraka; refaktoring je u zasebnim commitovima. |
+| **4.** | Ograničenje obima | Održavati opseg refaktoringa malim; Make a parking lot | Refaktorirane samo `ZauzetiTermini` i jedna pomoćna metoda; dupliciranje filtera u `Create` i `VratiCreateView` nije dirano i ostavljeno je na *parking lot* listi. |
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
 
