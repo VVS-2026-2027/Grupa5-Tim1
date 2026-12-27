@@ -35,7 +35,7 @@ Ciklomatska kompleksnost je 6, zato sam proširio metodu s funkcionalnosti da pr
   ![CodeMetricSS](dodatak_izvjestaju/zlatan_ljutika/CodeMetricSS.png)
 * **Raspisane putanje u kontrolom grafu:** *(Iz nacrtanog kontrolnog grafa raspisati sve moguće putanje izvršenja koda na osnovu kojih će u nastavku biti kreirani testni slučajevi)*
 
-P1 (Model nije validan): 1 -> 17 -> kraj
+P1 (Model nije validan): 1 -> 18 -> kraj
 
 P2 (Lozinka je u listi LakeSifre): 1 -> 2 -> 3 -> 4 -> 5 -> Kraj
 
