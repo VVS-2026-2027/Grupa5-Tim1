@@ -116,17 +116,30 @@ Bugovi se prijavljuju iz neuspjelog rezultata test runa u Testinyju (kreiranje G
 
 ## 3. API testiranje (Postman)
 
-* **Putanja do kolekcije:** `[npr. /postman/kolekcija.json]`
-* **GitHub Actions workflow:** `[npr. /.github/workflows/api-testovi.yml]`
-* **Link na uspješan workflow run:** [link]
-* **Komanda za lokalno izvršavanje:** `[npr. postman collection run ./postman/kolekcija.json -e ./postman/environment.json]`
+* **Putanja do kolekcije:** `/postman
+/Tool Shop API Tests.postman_collection.json`
+
+* **GitHub Actions workflow:** `/.github/workflows
+/postman-cli.yml`
+* **Link na uspješan workflow run:** [https://github.com/VVS-2026-2027/Grupa5-Tim1/actions/runs/53178280168]
+* **Komanda za lokalno izvršavanje:** `postman collection run "postman/Tool Shop API Tests.postman_collection.json"`
 
 ### 3.1. Pregled API testova
 
 | Request | HTTP metoda | Endpoint | Funkcionalnost (GitHub issue) | Šta testovi provjeravaju |
 | :--- | :---: | :--- | :---: | :--- |
-| `[npr. Login]` | `[POST]` | `[/api/login]` | `[#1]` | `[npr. status 200, token u odgovoru, vrijeme < 500 ms]` |
-| `[...]` | `[...]` | `[...]` | `[...]` | `[...]` |
+| Get Products | `GET` | `/products` | `#15` | Status `200`, `data` je niz i nije prazan (`length > 0`), sprema `productId` |
+| Search Products | `GET` | `/products/search?q=hammer` | `#15` | Status `200`, `data` je niz i nije prazan, prvi rezultat sadrži `"hammer"` |
+| Get Single Product | `GET` | `/products/{{productId}}` | `#15` | Status `200`, `id` odgovara `productId`, postoje `name` i `price` |
+| Get Nonexistant product | `GET` | `/products/999999999999` | `#15` | Status `404`, `message` je `"Requested item not found"` |
+| Register User | `POST` | `/users/register` | `#16` | Pre-request generiše jedinstveni `userEmail`; status `201`, postoje `id` i `email` (`== userEmail`) |
+| Login User | `POST` | `/users/login` | `#16` | Status `200`, postoji `access_token` i sprema se u `token` (`HTTP/1.1`) |
+| Login Invalid Password Negative | `POST` | `/users/login` | `#16` | Negativni test s pogrešnom lozinkom; status `401`, postoji `error` |
+| Create Cart | `POST` | `/carts` | `#17` | Bearer auth (`{{token}}`); status `201`, postoji `id` i sprema se u `cartId` |
+| Add Item to Cart | `POST` | `/carts/{{cartId}}` | `#17` | Bearer auth (`{{token}}`); status `200`, `result` je `"item added or updated"` |
+| Get Cart | `GET` | `/carts/{{cartId}}` | `#17` | Bearer auth (`{{token}}`); status `200`, `cart_items` nije prazan, prvi artikl ima `quantity === 1` |
+| Update Cart Quantity | `PUT` | `/carts/{{cartId}}/product/quantity` | `#17` | Bearer auth (`{{token}}`); status `200`, `result` je `"item added or updated"` (ažurira na `3`) |
+| Delete Item from Cart | `DELETE` | `/carts/{{cartId}}/product/{{productId}}` | `#17` | Bearer auth (`{{token}}`); status `204`
 
 ### 3.2. Dokaz izvršavanja
 **Screenshot rezultata workflow runa (tab Actions):**
@@ -172,5 +185,3 @@ Bugovi se prijavljuju iz neuspjelog rezultata test runa u Testinyju (kreiranje G
 
 ### 4.3. Analiza rezultata
  **Kratka analiza (maksimalno 4 rečenice):** Aplikacija zadržava 0% neuspjelih HTTP zahtjeva kroz sve faze opterećenja i ispunjava definisane k6 pragove (p(95) < 1500 ms ostvaren na 637.40 ms), pri čemu većina latencije otpada na čekanje servera (http_req_waiting prosjek 234.38 ms od 237.25 ms ukupno). Mrežni i TLS troškovi su zanemarivi nakon uspostavljanja konekcije. Degradacija se javlja prvenstveno u repu latencije (maksimalnih 1554.11 ms), što je dovelo do jednog neuspjelog check-a (< 1500 ms) od 1279 zahtjeva. Rezultati ukazuju na dobru osnovnu stabilnost API-ja za ~50 istovremenih korisnika, uz povremene serverske skokove koje vrijedi pratiti u dužim testovima.
-
-
