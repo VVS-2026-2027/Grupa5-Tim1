@@ -116,35 +116,35 @@ Bugovi se prijavljuju iz neuspjelog rezultata test runa u Testinyju (kreiranje G
 
 ## 3. API testiranje (Postman)
 
-* **Putanja do kolekcije:** `/postman
-/Tool Shop API Tests.postman_collection.json`
-
-* **GitHub Actions workflow:** `/.github/workflows
-/postman-cli.yml`
-* **Link na uspješan workflow run:** [https://github.com/VVS-2026-2027/Grupa5-Tim1/actions/runs/53178280168]
-* **Komanda za lokalno izvršavanje:** `postman collection run "postman/Tool Shop API Tests.postman_collection.json"`
+- **Putanja do kolekcije:** `postman/Tool Shop API Tests.postman_collection.json`
+- **GitHub Actions workflow:** `.github/workflows/postman-cli.yml`
+- **Link na uspješan workflow run:** [Postman CLI API Tests #1](https://github.com/VVS-2026-2027/Grupa5-Tim1/actions/runs/53178280168)
+- **Komanda za lokalno izvršavanje:** `postman collection run "postman/Tool Shop API Tests.postman_collection.json"`
 
 ### 3.1. Pregled API testova
 
 | Request | HTTP metoda | Endpoint | Funkcionalnost (GitHub issue) | Šta testovi provjeravaju |
 | :--- | :---: | :--- | :---: | :--- |
-| Get Products | `GET` | `/products` | `#15` | Status `200`, `data` je niz i nije prazan (`length > 0`), sprema `productId` |
-| Search Products | `GET` | `/products/search?q=hammer` | `#15` | Status `200`, `data` je niz i nije prazan, prvi rezultat sadrži `"hammer"` |
-| Get Single Product | `GET` | `/products/{{productId}}` | `#15` | Status `200`, `id` odgovara `productId`, postoje `name` i `price` |
-| Get Nonexistant product | `GET` | `/products/999999999999` | `#15` | Status `404`, `message` je `"Requested item not found"` |
-| Register User | `POST` | `/users/register` | `#16` | Pre-request generiše jedinstveni `userEmail`; status `201`, postoje `id` i `email` (`== userEmail`) |
-| Login User | `POST` | `/users/login` | `#16` | Status `200`, postoji `access_token` i sprema se u `token` (`HTTP/1.1`) |
-| Login Invalid Password Negative | `POST` | `/users/login` | `#16` | Negativni test s pogrešnom lozinkom; status `401`, postoji `error` |
-| Create Cart | `POST` | `/carts` | `#17` | Bearer auth (`{{token}}`); status `201`, postoji `id` i sprema se u `cartId` |
-| Add Item to Cart | `POST` | `/carts/{{cartId}}` | `#17` | Bearer auth (`{{token}}`); status `200`, `result` je `"item added or updated"` |
-| Get Cart | `GET` | `/carts/{{cartId}}` | `#17` | Bearer auth (`{{token}}`); status `200`, `cart_items` nije prazan, prvi artikl ima `quantity === 1` |
-| Update Cart Quantity | `PUT` | `/carts/{{cartId}}/product/quantity` | `#17` | Bearer auth (`{{token}}`); status `200`, `result` je `"item added or updated"` (ažurira na `3`) |
-| Delete Item from Cart | `DELETE` | `/carts/{{cartId}}/product/{{productId}}` | `#17` | Bearer auth (`{{token}}`); status `204`
+| Get Products | `GET` | `/products` | `#15` | Status `200`, `data` je niz i nije prazan (`length > 0`), sprema `productId` (`254 ms`) |
+| Search Products | `GET` | `/products/search?q=hammer` | `#15` | Status `200`, `data` je niz i nije prazan, prvi rezultat sadrži `"hammer"` (`90 ms`) |
+| Get Single Product | `GET` | `/products/{{productId}}` | `#15` | Status `200`, `id` odgovara `productId`, postoje `name` i `price` (`83 ms`) |
+| Get Nonexistant product | `GET` | `/products/999999999999` | `#15` | Status `404`, `message` je `"Requested item not found"` (`66 ms`) |
+| Register User | `POST` | `/users/register` | `#16` | Pre-request generiše jedinstveni `userEmail`; status `201`, postoje `id` i `email` (`== userEmail`) (`410 ms`) |
+| Login User | `POST` | `/users/login` | `#16` | Status `200`, postoji `access_token` i sprema se u `token` (`HTTP/1.1`, `259 ms`) |
+| Login Invalid Password Negative | `POST` | `/users/login` | `#16` | Negativni test s pogrešnom lozinkom; status `401`, postoji `error` (`170 ms`) |
+| Create Cart | `POST` | `/carts` | `#17` | Bearer auth (`{{token}}`); status `201`, postoji `id` i sprema se u `cartId` (`74 ms`) |
+| Add Item to Cart | `POST` | `/carts/{{cartId}}` | `#17` | Bearer auth (`{{token}}`); status `200`, `result` je `"item added or updated"` (`93 ms`) |
+| Get Cart | `GET` | `/carts/{{cartId}}` | `#17` | Bearer auth (`{{token}}`); status `200`, `cart_items` nije prazan, prvi artikl ima `quantity === 1` (`83 ms`) |
+| Update Cart Quantity | `PUT` | `/carts/{{cartId}}/product/quantity` | `#17` | Bearer auth (`{{token}}`); status `200`, `result` je `"item added or updated"` (ažurira na `3`, `77 ms`) |
+| Delete Item from Cart | `DELETE` | `/carts/{{cartId}}/product/{{productId}}` | `#17` | Bearer auth (`{{token}}`); status `204` (`81 ms`) |
+
+*Napomena:* Vrijednosti u `ms` su jednokratno očitane iz pojedinačnog pokretanja zahtjeva i ne predstavljaju CI assertion prag.
 
 ### 3.2. Dokaz izvršavanja
-**Screenshot rezultata workflow runa (tab Actions):**
-  `(slika)`
 
+**Screenshot rezultata workflow runa (tab Actions):**
+
+![run](dodatak_izvjestaju/run.png)
 ---
 
 ## 4. Load testiranje
