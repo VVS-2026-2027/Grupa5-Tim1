@@ -1,16 +1,16 @@
 # Izvještaj – Projektni zadatak III (Verifikacija i validacija softvera)
 
-* **Tim / Grupa:** [Unijeti naziv/broj tima]
+* **Tim / Grupa:** Grupa5-Tim1
 * **Članovi tima:**
 
 | Ime i prezime | Broj indeksa | GitHub korisničko ime |
 | :--- | :---: | :--- |
-| [Ime Prezime] | [broj] | 
+| Irma Ibrović | 19593 | iibrovic1
 | [Ime Prezime] | [broj] | 
 | [Ime Prezime] | [broj] | 
 | [Ime Prezime] | [broj] | 
 
-* **Testirana aplikacija:** [naziv] – [link]
+* **Testirana aplikacija:** Tool Shop Demo – [https://practicesoftwaretesting.com/](https://practicesoftwaretesting.com/)
 * **Testiny projekat:** [link]
 
 
@@ -138,7 +138,7 @@ Bugovi se prijavljuju iz neuspjelog rezultata test runa u Testinyju (kreiranje G
 | Update Cart Quantity | `PUT` | `/carts/{{cartId}}/product/quantity` | `#17` | Bearer auth (`{{token}}`); status `200`, `result` je `"item added or updated"` (ažurira na `3`, `77 ms`) |
 | Delete Item from Cart | `DELETE` | `/carts/{{cartId}}/product/{{productId}}` | `#17` | Bearer auth (`{{token}}`); status `204` (`81 ms`) |
 
-*Napomena:* Vrijednosti u `ms` su jednokratno očitane iz pojedinačnog pokretanja zahtjeva i ne predstavljaju CI assertion prag.
+
 
 ### 3.2. Dokaz izvršavanja
 
