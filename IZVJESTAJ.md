@@ -158,9 +158,19 @@ Bugovi se prijavljuju iz neuspjelog rezultata test runa u Testinyju (kreiranje G
 | **Procenat neuspjelih zahtjeva** | `0.00% (0 / 654; 16 neuspjelih check-ova < 1500ms)` |
 
 **Grafovi (vrijeme odziva i broj korisnika kroz vrijeme):**
+
+Slike zaslona rezultata Grafana k6 (report.html)
+
   ![k6-1](dodatak_izvjestaju/k6-1.png)
-  ![k6-2](dodatak_izvjestaju/k6-1.png)
-  ![k6-3](dodatak_izvjestaju/k6-1.png)
+  ![k6-2](dodatak_izvjestaju/k6-2.png)
+  ![k6-3](dodatak_izvjestaju/k6-3.png)
+
+  Grafovi nacrtani pomoću python-a koristeći results.json generisan
+  od strane Grafana k6, koji čuva svako zasebno mjerenje, za razliku
+  od report.html koji to radi zbirno
+  
+  ![vrijeme-odaziva](dodatak_izvjestaju/vrijeme-odziva.png)
+  ![vus-kroz-vrijeme](dodatak_izvjestaju/vus-kroz-vrijeme.png)
 
 ### 4.3. Analiza rezultata
  **Kratka analiza (maksimalno 4 rečenice):** `Kratka analiza (maksimalno 4 rečenice): Pri opterećenju do 50 virtuelnih korisnika aplikacija je zadržala 100% uspješnih HTTP 200 odgovora (654/654) i 0.00% neuspjelih zahtjeva, uz propusnost od 10.88 req/s, prosjek odziva 466.22 ms i maksimum 2230.87 ms. Degradacija se počinje jasno uočavati pri dolasku na vršno opterećenje kroz 16 neuspjelih check-ova za prag odziva < 1500ms (97.55% prolaznosti). Izražena čekanja na konekciju i TLS (blocked AVG 971.98 ms, MAX 32275.38 ms; TLS handshaking AVG 968.29 ms) ukazuju da je usko grlo prvenstveno u mrežnom/TLS sloju i varijabilnosti javnog servera. To govori da aplikacija ostaje dostupna pod ovim opterećenjem, ali bez stabilnijeg keširanja i upravljanja konekcijama gubi konzistentnost vremena odziva.`
