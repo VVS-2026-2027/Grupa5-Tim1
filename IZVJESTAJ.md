@@ -143,36 +143,34 @@ Bugovi se prijavljuju iz neuspjelog rezultata test runa u Testinyju (kreiranje G
 
 | Parametar | Vrijednost |
 | :--- | :--- |
-| **Testirani URL / scenarij** | `https://api.practicesoftwaretesting.com/products (GET, Accept: application/json)` |
-| **Broj virtuelnih korisnika (max)** | `50 VUs (min: 2 VUs)` |
-| **Ramp-up** | `0 → 20 VUs za 15 s (zatim 50 VUs za 30 s, ramp-down 15 s)` |
-| **Trajanje testa** | `~1 min (1m00.1s, 654 iteracije)` |
+| **Testirani URL / scenarij** | `https://api.practicesoftwaretesting.com/products (Accept: application/json)` |
+| **Broj virtuelnih korisnika (max)** | `50 VUs` |
+| **Ramp-up** | `0 → 20 za 15 s, 20 → 50 za 30 s, 50 → 0 za 15 s)` |
+| **Trajanje testa** | `1 min` |
 
 ### 4.2. Rezultati
 
 | Metrika | Vrijednost |
 | :--- | :---: |
-| **Prosječno vrijeme odziva** | `466.22 ms` |
-| **Maksimalno vrijeme odziva** | `2230.87 ms` |
-| **Propusnost (zahtjeva/s)** | `10.88 req/s` |
-| **Procenat neuspjelih zahtjeva** | `0.00% (0 / 654; 16 neuspjelih check-ova < 1500ms)` |
+| **Prosječno vrijeme odziva** | `237.25 ms` |
+| **Maksimalno vrijeme odziva** | `1554.11 ms` |
+| **Propusnost (zahtjeva/s)** | `21.17 req/s` |
+| **Procenat neuspjelih zahtjeva** | `0.00%` |
 
 **Grafovi (vrijeme odziva i broj korisnika kroz vrijeme):**
 
-Slike zaslona rezultata Grafana k6 (report.html)
+* **Slike zaslona `report.html` (zbirni prikaz):** `k6-1.png`–`k6-3.png` prikazuju generisani Grafana k6 izvještaj (sažetak metrika, pragove, provjere i agregirane faze zahtjeva).
 
   ![k6-1](dodatak_izvjestaju/k6-1.png)
   ![k6-2](dodatak_izvjestaju/k6-2.png)
   ![k6-3](dodatak_izvjestaju/k6-3.png)
 
-  Grafovi nacrtani pomoću python-a koristeći results.json generisan
-  od strane Grafana k6, koji čuva svako zasebno mjerenje, za razliku
-  od report.html koji to radi zbirno
-  
+  * **Python grafovi iz `results.json` (vremenski prikaz):** `vrijeme-odaziva.png` i `vus-kroz-vrijeme.png` iscrtani su iz sirovog JSON izlaza koji čuva pojedinačna mjerenja kroz trajanje testa, što omogućava precizniji uvid u skokove latencije i dinamiku VU-ova nego što nudi sam HTML sažetak.
+
   ![vrijeme-odaziva](dodatak_izvjestaju/vrijeme-odziva.png)
   ![vus-kroz-vrijeme](dodatak_izvjestaju/vus-kroz-vrijeme.png)
 
 ### 4.3. Analiza rezultata
- **Kratka analiza (maksimalno 4 rečenice):** `Kratka analiza (maksimalno 4 rečenice): Pri opterećenju do 50 virtuelnih korisnika aplikacija je zadržala 100% uspješnih HTTP 200 odgovora (654/654) i 0.00% neuspjelih zahtjeva, uz propusnost od 10.88 req/s, prosjek odziva 466.22 ms i maksimum 2230.87 ms. Degradacija se počinje jasno uočavati pri dolasku na vršno opterećenje kroz 16 neuspjelih check-ova za prag odziva < 1500ms (97.55% prolaznosti). Izražena čekanja na konekciju i TLS (blocked AVG 971.98 ms, MAX 32275.38 ms; TLS handshaking AVG 968.29 ms) ukazuju da je usko grlo prvenstveno u mrežnom/TLS sloju i varijabilnosti javnog servera. To govori da aplikacija ostaje dostupna pod ovim opterećenjem, ali bez stabilnijeg keširanja i upravljanja konekcijama gubi konzistentnost vremena odziva.`
+ **Kratka analiza (maksimalno 4 rečenice):** Aplikacija zadržava 0% neuspjelih HTTP zahtjeva kroz sve faze opterećenja i ispunjava definisane k6 pragove (p(95) < 1500 ms ostvaren na 637.40 ms), pri čemu većina latencije otpada na čekanje servera (http_req_waiting prosjek 234.38 ms od 237.25 ms ukupno). Mrežni i TLS troškovi su zanemarivi nakon uspostavljanja konekcije. Degradacija se javlja prvenstveno u repu latencije (maksimalnih 1554.11 ms), što je dovelo do jednog neuspjelog check-a (< 1500 ms) od 1279 zahtjeva. Rezultati ukazuju na dobru osnovnu stabilnost API-ja za ~50 istovremenih korisnika, uz povremene serverske skokove koje vrijedi pratiti u dužim testovima.
 
 
