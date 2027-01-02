@@ -6,7 +6,7 @@
 | Ime i prezime | Broj indeksa | GitHub korisničko ime |
 | :--- | :---: | :--- |
 | Irma Ibrović | 19593 | iibrovic1
-| [Ime Prezime] | [broj] | 
+| Amela Obhođaš | 19924 | aobhodas2
 | [Ime Prezime] | [broj] | 
 | [Ime Prezime] | [broj] | 
 
